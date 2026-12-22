@@ -559,7 +559,7 @@ export class ReportService {
       });
     }
 
-    textReport += `\n📱 Généré par MonPetitBiz`;
+    textReport += `\n📱 Généré par Bambu`;
     
     return textReport;
   }

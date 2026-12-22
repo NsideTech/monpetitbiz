@@ -92,7 +92,7 @@ export class HelpService {
    * Help for unauthenticated users
    */
   private getUnauthenticatedHelpMessage(): string {
-    return `👋 **Bienvenue dans MonPetitBiz !**\n\n` +
+    return `👋 **Bienvenue dans Bambu !**\n\n` +
            `Pour utiliser ce service, vous devez d'abord créer votre compte.\n\n` +
            `🏢 **Pour créer une entreprise :**\n` +
            `Tapez "créer une nouvelle entreprise"\n\n` +
@@ -109,7 +109,7 @@ export class HelpService {
     const roleText = this.getRoleText(userRole);
     const businessText = businessName ? `\n🏢 **Entreprise :** ${businessName}` : '';
 
-    let message = `👋 **Aide MonPetitBiz**${businessText}\n👤 **Rôle :** ${roleText}\n\n`;
+    let message = `👋 **Aide Bambu**${businessText}\n👤 **Rôle :** ${roleText}\n\n`;
 
     message += `🚀 **COMMANDES PRINCIPALES**\n\n`;
 

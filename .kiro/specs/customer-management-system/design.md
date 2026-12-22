@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Customer Management System extends MonPetitBiz with comprehensive customer relationship management capabilities delivered through WhatsApp. The system automatically tracks customer interactions, purchase history, and provides analytics while maintaining the simple, conversational interface users expect.
+The Customer Management System extends Bambu with comprehensive customer relationship management capabilities delivered through WhatsApp. The system automatically tracks customer interactions, purchase history, and provides analytics while maintaining the simple, conversational interface users expect.
 
 The design leverages the existing business and transaction infrastructure, adding customer entities and services that integrate seamlessly with current workflows. The system emphasizes data privacy, business isolation, and intuitive WhatsApp-based interactions.
 

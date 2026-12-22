@@ -12,7 +12,7 @@ import * as path from 'path';
 import * as bodyParser from 'body-parser';
 
 async function bootstrap() {
-    console.log('🚀 Starting MonPetitBiz WhatsApp Bot...');
+    console.log('🚀 Starting Bambu WhatsApp Bot...');
     
     // HTTPS Configuration
     let httpsOptions = null;
@@ -78,7 +78,7 @@ async function bootstrap() {
     }));
 
     // Enable CORS for web dashboard and Vercel
-    // FRONTEND_URL should point to the admin portal URL (e.g., https://admin.monpetitbiz.com)
+    // FRONTEND_URL should point to the admin portal URL (e.g., https://admin.bambu.com)
     // In development, all origins are allowed for easier testing
     app.enableCors({
         origin: process.env.NODE_ENV === 'production'
@@ -93,7 +93,7 @@ async function bootstrap() {
 
     // Setup Swagger/OpenAPI documentation
     const config = new DocumentBuilder()
-        .setTitle('MonPetitBiz WhatsApp Bot API')
+        .setTitle('Bambu WhatsApp Bot API')
         .setDescription(`
             A WhatsApp bot API for micro-businesses in Africa to record transactions, 
             track inventory, and generate financial reports through natural language conversations.
@@ -135,7 +135,7 @@ async function bootstrap() {
             - "rapport PDF" - Generate and send PDF report
         `)
         .setVersion('1.0.0')
-        .setContact('MonPetitBiz Support', 'https://monpetitbiz.com', 'support@monpetitbiz.com')
+        .setContact('Bambu Support', 'https://bambu.com', 'support@bambu.com')
         .setLicense('MIT', 'https://opensource.org/licenses/MIT')
         .addBearerAuth(
             {
@@ -153,12 +153,12 @@ async function bootstrap() {
         .addTag('Health', 'System health and monitoring')
         .addTag('Dashboard', 'Web dashboard API (read-only)')
         .addServer(useHttps ? 'https://localhost:9000' : 'http://localhost:9000', 'Development server')
-        .addServer('https://api.monpetitbiz.com', 'Production server')
+        .addServer('https://api.bambu.com', 'Production server')
         .build();
 
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document, {
-        customSiteTitle: 'MonPetitBiz API Documentation',
+        customSiteTitle: 'Bambu API Documentation',
         customfavIcon: '/favicon.ico',
         customCss: `
             .swagger-ui .topbar { display: none }

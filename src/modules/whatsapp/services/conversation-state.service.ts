@@ -10,13 +10,14 @@ export interface ConversationState {
 }
 
 export interface RegistrationState {
-  step: 'type_selection' | 'phone_verification' | 'business_info' | 'owner_name' | 'employee_info' | 'role_selection' | 'merchant_onboarding_start' | 'merchant_conflict_resolution' | 'merchant_business_name' | 'merchant_owner_name' | 'merchant_confirmation' | 'product_setup';
+  step: 'type_selection' | 'phone_verification' | 'business_info' | 'activity_type_selection' | 'owner_name' | 'employee_info' | 'role_selection' | 'merchant_onboarding_start' | 'merchant_conflict_resolution' | 'merchant_business_name' | 'merchant_owner_name' | 'merchant_confirmation' | 'product_setup';
   type?: 'owner' | 'employee' | 'merchant';
   phoneNumber?: string;
   businessCode?: string;
   businessName?: string;
   employeeName?: string;
   ownerName?: string;
+  activityType?: string;
   country?: string;
   extractedPhoneNumber?: string;
   role?: 'owner' | 'seller' | 'manager';
@@ -232,6 +233,7 @@ export class ConversationStateService {
       'type_selection',
       'phone_verification', 
       'business_info',
+      'activity_type_selection',
       'owner_name',
       'employee_info',
       'role_selection',
@@ -344,6 +346,7 @@ export class ConversationStateService {
       'type_selection': 'Choix du type de compte',
       'phone_verification': 'Vérification du téléphone',
       'business_info': 'Informations de l\'entreprise',
+      'activity_type_selection': 'Secteur d\'activité',
       'owner_name': 'Nom du propriétaire',
       'employee_info': 'Code d\'entreprise',
       'role_selection': 'Choix du rôle',

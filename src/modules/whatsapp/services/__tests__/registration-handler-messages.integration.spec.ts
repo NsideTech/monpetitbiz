@@ -17,7 +17,7 @@ describe('RegistrationHandlerService - Messages Integration', () => {
 
     beforeEach(async () => {
         const mockAuthService = {
-            registerBusinessOwner: jest.fn(),
+            createBusinessWithOwner: jest.fn(),
         };
 
         const mockConversationStateService = {
@@ -208,25 +208,25 @@ describe('RegistrationHandlerService - Messages Integration', () => {
                 type: 'merchant',
                 phoneNumber: phoneNumber,
                 businessName: 'Test Business',
-                ownerName: 'Test Owner'
+                ownerName: 'Test Owner',
+                activityType: 'commerce',
             });
 
             jest.spyOn(conversationState, 'isStateExpired').mockReturnValue(false);
 
-            // Mock successful business creation
-            const mockUser = {
-                id: 'user-id',
-                phoneNumber: phoneNumber,
+            jest.spyOn(authService, 'createBusinessWithOwner').mockResolvedValue({
+                owner: {
+                    id: 'user-id',
+                    phoneNumber: phoneNumber,
+                    businessId: 'business-id',
+                },
                 business: {
                     id: 'business-id',
                     name: 'Test Business',
                     businessCode: 'TEST01',
                     country: 'SN'
-                }
-            };
-
-            jest.spyOn(authService, 'registerBusinessOwner').mockResolvedValue({
-                user: mockUser,
+                },
+                businessCode: 'TEST01',
                 accessToken: 'mock-token'
             } as any);
 

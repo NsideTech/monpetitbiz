@@ -1,4 +1,4 @@
--- MonPetitBiz Database Schema for Supabase
+-- Bambu Database Schema for Supabase
 -- Generated on 2025-10-28T22:15:42.557Z
 -- This file contains all migrations converted to pure SQL
 

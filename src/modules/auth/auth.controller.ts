@@ -19,8 +19,11 @@ import {
   IsEnum,
   IsOptional,
   Length,
-  IsNotEmpty
+  IsNotEmpty,
+  IsIn,
 } from 'class-validator';
+
+import { ACTIVITY_TYPE_VALUES } from '../../shared/constants/activity-types';
 
 import { AuthService, SendOtpDto, VerifyOtpDto, RegisterUserDto, AuthResult } from './auth.service';
 import { EmployeeService } from './services/employee.service';
@@ -77,6 +80,11 @@ export class RegisterBusinessOwnerRequestDto {
   @IsOptional()
   @IsString()
   language?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @IsIn(ACTIVITY_TYPE_VALUES)
+  activityType: string;
 }
 
 export class RegisterEmployeeRequestDto {
@@ -211,50 +219,36 @@ export class AuthController {
   @Post('register-business-owner')
   @HttpCode(HttpStatus.CREATED)
   async registerBusinessOwner(@Body() registerDto: RegisterBusinessOwnerRequestDto) {
-    try {
-      const result = await this.authService.createBusinessWithOwner({
-        phoneNumber: registerDto.phoneNumber,
-        businessName: registerDto.businessName,
-        ownerName: registerDto.ownerName,
-        language: registerDto.language,
-      });
+    const result = await this.authService.createBusinessWithOwner({
+      phoneNumber: registerDto.phoneNumber,
+      businessName: registerDto.businessName,
+      ownerName: registerDto.ownerName,
+      activityType: registerDto.activityType,
+      preferredChannel: 'mobile',
+      language: registerDto.language,
+    });
 
-      return {
-        success: true,
-        data: {
-          user: {
-            id: result.owner.id,
-            phoneNumber: result.owner.phoneNumber,
-            employeeName: result.owner.employeeName,
-            role: result.owner.role,
-            language: result.owner.language,
-            businessId: result.owner.businessId,
-            business: {
-              id: result.business.id,
-              name: result.business.name,
-              businessCode: result.businessCode,
-            },
+    return {
+      success: true,
+      data: {
+        user: {
+          id: result.owner.id,
+          phoneNumber: result.owner.phoneNumber,
+          employeeName: result.owner.employeeName,
+          role: result.owner.role,
+          language: result.owner.language,
+          businessId: result.owner.businessId,
+          business: {
+            id: result.business.id,
+            name: result.business.name,
+            businessCode: result.businessCode,
           },
-          accessToken: result.accessToken,
-          businessCode: result.businessCode,
         },
-        message: `Entreprise créée avec succès! Code d'invitation: ${result.businessCode}. Partagez ce code avec vos employés.`,
-      };
-    } catch (error) {
-      if (error.status === 409) {
-        return {
-          success: false,
-          error: 'PHONE_EXISTS',
-          message: 'Un utilisateur avec ce numéro de téléphone existe déjà.',
-        };
-      }
-      
-      return {
-        success: false,
-        error: 'REGISTRATION_FAILED',
-        message: 'Erreur lors de la création de l\'entreprise. Veuillez réessayer.',
-      };
-    }
+        accessToken: result.accessToken,
+        businessCode: result.businessCode,
+      },
+      message: `Entreprise créée avec succès! Code d'invitation: ${result.businessCode}. Partagez ce code avec vos employés.`,
+    };
   }
 
   /**
@@ -473,7 +467,14 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   async updateBusiness(
     @Request() req,
-    @Body() body: { name?: string; ownerName?: string; currency?: string; timezone?: string; country?: string },
+    @Body() body: {
+      name?: string;
+      ownerName?: string;
+      currency?: string;
+      timezone?: string;
+      country?: string;
+      activityType?: string;
+    },
   ) {
     const user = req.user;
     const business = await this.authService.updateBusiness(user.id, user.businessId, body);
@@ -488,6 +489,7 @@ export class AuthController {
         currency: business.currency,
         timezone: business.timezone,
         country: business.country,
+        activityType: business.activityType,
       },
     };
   }

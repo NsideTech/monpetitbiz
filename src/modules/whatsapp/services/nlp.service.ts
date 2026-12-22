@@ -154,6 +154,10 @@ export class NLPService {
           }
           break;
 
+        case 'activity_type_selection':
+          context.isActivityTypeSelection = true;
+          break;
+
         case 'employee_info':
           // Check if message contains a business code
           const businessCodePattern = /\b[A-Z0-9]{6}\b/i;

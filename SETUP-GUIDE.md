@@ -17,13 +17,47 @@ npm run quick-start
 npm run setup-twilio
 ```
 
+## 🐳 Local Database with Docker (Recommended)
+
+No local PostgreSQL install required. Data persists in a Docker volume between restarts.
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment
+cp .env.example .env
+# DATABASE_PASSWORD=password matches docker-compose defaults
+
+# 3. Start PostgreSQL
+npm run db:up
+
+# 4. Apply migrations and start the API
+npm run migration:run
+npm run start:dev
+```
+
+**Useful commands**
+
+| Command | Description |
+|---------|-------------|
+| `npm run db:up` | Start PostgreSQL container |
+| `npm run db:down` | Stop container (keeps data) |
+| `npm run db:reset` | Delete volume and recreate empty DB |
+| `npm run db:logs` | Follow PostgreSQL logs |
+| `npm run db:psql` | Open psql shell in container |
+
+If port 5433 is already in use, change the host port in `docker-compose.yml` (e.g. `"5434:5432"`) and set `DATABASE_PORT=5434` in `.env`.
+
+**Note:** Docker uses port **5433** by default to avoid conflicting with a local PostgreSQL install on 5432.
+
 ## 🔧 Manual Setup
 
-If you prefer to set up manually:
+If you prefer to set up manually (or without Docker):
 
 ### 1. Prerequisites
 - Node.js 18+
-- PostgreSQL 13+
+- PostgreSQL 13+ **or** Docker Desktop
 - npm or yarn
 
 ### 2. Install Dependencies

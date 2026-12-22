@@ -55,19 +55,34 @@ export const registerBusinessOwner = async (payload: {
   phoneNumber: string;
   businessName: string;
   ownerName: string;
+  activityType: 'service' | 'commerce' | 'artisanat';
   language?: 'fr' | 'wo';
 }): Promise<RegisterBusinessResponse> => {
-  const res = await apiRequest<{success: boolean; data: {user: RegisterBusinessResponse['user']; accessToken: string; businessCode: string}; message: string}>('/auth/register-business-owner', {
+  const res = await apiRequest<{
+    success: boolean;
+    data?: {
+      user: RegisterBusinessResponse['user'];
+      accessToken: string;
+      businessCode: string;
+    };
+    message?: string;
+    error?: string;
+  }>('/auth/register-business-owner', {
     method: 'POST',
     body: payload,
   });
+
+  if (!res.success || !res.data) {
+    throw new Error(res.message || "Erreur lors de la création de l'entreprise");
+  }
+
   return {
     user: res.data.user,
     accessToken: res.data.accessToken,
-    message: res.message,
+    message: res.message ?? 'Entreprise créée avec succès',
     business: {
       id: res.data.user.businessId,
-      name: '',
+      name: res.data.user.business?.name ?? payload.businessName,
       businessCode: res.data.businessCode,
       currency: 'XOF',
       timezone: 'Africa/Dakar',
@@ -87,7 +102,14 @@ export const fetchBusinessInfo = async (token: string): Promise<BusinessInfo> =>
 
 export const updateBusinessInfo = async (
   token: string,
-  updates: {name?: string; ownerName?: string; currency?: string; timezone?: string; country?: string},
+  updates: {
+    name?: string;
+    ownerName?: string;
+    currency?: string;
+    timezone?: string;
+    country?: string;
+    activityType?: 'service' | 'commerce' | 'artisanat';
+  },
 ): Promise<BusinessInfo> => {
   const res = await apiRequest<{success: boolean; data: BusinessInfo}>('/auth/business', {
     method: 'PATCH',

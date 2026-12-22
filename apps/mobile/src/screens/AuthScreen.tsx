@@ -69,7 +69,7 @@ export const AuthScreen = () => {
           <Text style={styles.logoIcon}>{'💼'}</Text>
         </View>
 
-        <Text style={styles.title}>MonPetitBiz</Text>
+        <Text style={styles.title}>Bambu</Text>
         <Text style={styles.subtitle}>
           Gérez vos ventes, stocks et dépenses au quotidien
         </Text>

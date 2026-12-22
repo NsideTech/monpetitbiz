@@ -1325,7 +1325,7 @@ export class BotController {
           await this.sendSuccessMessage(phoneNumber, successMessage);
 
           // Send welcome message to the new administrator
-          const welcomeMessage = `🎉 **Bienvenue dans MonPetitBiz !**\n\n` +
+          const welcomeMessage = `🎉 **Bienvenue dans Bambu !**\n\n` +
             `Vous avez été ajouté comme administrateur de l'entreprise **${result.user.business.name}**.\n\n` +
             `✅ **Vous pouvez maintenant :**\n` +
             `• Gérer les produits et le stock\n` +

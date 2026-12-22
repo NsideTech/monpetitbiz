@@ -2,7 +2,7 @@
 
 ## Résumé
 
-Implémentation du plan de design pour les sections Rapports, Stock et Ventes/Dépenses dans l'app mobile MonPetitBiz, avec navigation hybride (bottom tabs + cartes sur l'accueil).
+Implémentation du plan de design pour les sections Rapports, Stock et Ventes/Dépenses dans l'app mobile Bambu, avec navigation hybride (bottom tabs + cartes sur l'accueil).
 
 ## Backend
 

@@ -1,5 +1,5 @@
 {
-  "name": "monpetitbiz",
+  "name": "bambu",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -25,6 +25,11 @@
     "seed": "ts-node src/database/seed.ts",
     "quick-start": "./scripts/quick-start.sh",
     "setup-db": "./scripts/setup-database.sh",
+    "db:up": "./scripts/docker-db.sh up",
+    "db:down": "./scripts/docker-db.sh down",
+    "db:reset": "./scripts/docker-db.sh reset",
+    "db:logs": "./scripts/docker-db.sh logs",
+    "db:psql": "./scripts/docker-db.sh psql",
     "setup-twilio": "./scripts/setup-twilio.sh",
     "test-api": "node test-api.js",
     "test-otp-integration": "node test-otp.js",

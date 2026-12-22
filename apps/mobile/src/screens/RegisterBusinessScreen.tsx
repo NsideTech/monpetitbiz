@@ -1,12 +1,23 @@
 import {useState} from 'react';
-import {Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View, ScrollView} from 'react-native';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import {RouteProp, useRoute} from '@react-navigation/native';
 import {registerBusinessOwner} from '../api/mobile-api';
+import {ActivityTypePicker} from '../components/ActivityTypePicker';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {GlassCard} from '../components/GlassCard';
 import {useAuth} from '../auth/auth-context';
 import {tokenStorage} from '../storage/token-storage';
 import {AuthStackParamList} from '../navigation/types';
+import {ActivityType} from '../constants/activity-types';
 import {theme} from '../theme';
 
 type RegisterBusinessRouteProp = RouteProp<
@@ -22,11 +33,20 @@ export const RegisterBusinessScreen = () => {
   );
   const [businessName, setBusinessName] = useState('');
   const [ownerName, setOwnerName] = useState('');
+  const [activityType, setActivityType] = useState<ActivityType | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!phoneNumber.trim() || !businessName.trim() || !ownerName.trim()) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs.');
+    if (
+      !phoneNumber.trim() ||
+      !businessName.trim() ||
+      !ownerName.trim() ||
+      !activityType
+    ) {
+      Alert.alert(
+        'Erreur',
+        'Veuillez remplir tous les champs et choisir un secteur.',
+      );
       return;
     }
 
@@ -36,6 +56,7 @@ export const RegisterBusinessScreen = () => {
         phoneNumber: phoneNumber.trim(),
         businessName: businessName.trim(),
         ownerName: ownerName.trim(),
+        activityType,
         language: 'fr',
       });
       await tokenStorage.setAccessToken(result.accessToken);
@@ -46,9 +67,15 @@ export const RegisterBusinessScreen = () => {
       const message =
         error instanceof Error ? error.message : 'Erreur inconnue';
       console.error('[RegisterBusiness] failed', message);
+      const isNetwork =
+        message.includes('Serveur inaccessible') ||
+        message.toLowerCase().includes('network request failed');
       Alert.alert(
         'Erreur',
-        "Impossible d'enregistrer l'entreprise. Vérifiez les informations.",
+        isNetwork
+          ? message
+          : message ||
+              "Impossible d'enregistrer l'entreprise. Vérifiez les informations.",
       );
     } finally {
       setLoading(false);
@@ -59,59 +86,70 @@ export const RegisterBusinessScreen = () => {
     <KeyboardAvoidingView
       style={styles.keyboardView}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-      <View style={styles.header}>
-        <Text style={styles.headerIcon}>{'🏪'}</Text>
-        <Text style={styles.title}>Nouvelle entreprise</Text>
-        <Text style={styles.subtitle}>
-          Créez votre espace de gestion en quelques secondes
-        </Text>
-      </View>
-
-      <GlassCard style={styles.formCard}>
-        <View style={styles.field}>
-          <Text style={styles.label}>Numéro de téléphone</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="+226 XX XX XX XX"
-            placeholderTextColor={theme.colors.textMuted}
-            value={phoneNumber}
-            onChangeText={setPhoneNumber}
-            keyboardType="phone-pad"
-            autoCapitalize="none"
-          />
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled">
+        <View style={styles.header}>
+          <Text style={styles.headerIcon}>{'🏪'}</Text>
+          <Text style={styles.title}>Nouvelle entreprise</Text>
+          <Text style={styles.subtitle}>
+            Créez votre espace de gestion en quelques secondes
+          </Text>
         </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Nom de l'entreprise</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Ex: Boutique Fatou"
-            placeholderTextColor={theme.colors.textMuted}
-            value={businessName}
-            onChangeText={setBusinessName}
-          />
-        </View>
+        <GlassCard style={styles.formCard}>
+          <View style={styles.field}>
+            <Text style={styles.label}>Numéro de téléphone</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="+226 XX XX XX XX"
+              placeholderTextColor={theme.colors.textMuted}
+              value={phoneNumber}
+              onChangeText={setPhoneNumber}
+              keyboardType="phone-pad"
+              autoCapitalize="none"
+            />
+          </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Nom du propriétaire</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Ex: Fabrice Ilboudo"
-            placeholderTextColor={theme.colors.textMuted}
-            value={ownerName}
-            onChangeText={setOwnerName}
-          />
-        </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>Nom de l'entreprise</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ex: Boutique Fatou"
+              placeholderTextColor={theme.colors.textMuted}
+              value={businessName}
+              onChangeText={setBusinessName}
+            />
+          </View>
 
-        <PrimaryButton
-          label={loading ? 'Création...' : 'Créer mon entreprise'}
-          onPress={handleRegister}
-          disabled={loading}
-          size="lg"
-        />
-      </GlassCard>
-    </ScrollView>
+          <View style={styles.field}>
+            <Text style={styles.label}>Secteur d'activité</Text>
+            <ActivityTypePicker
+              value={activityType}
+              onChange={setActivityType}
+            />
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>Nom du propriétaire</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ex: Fabrice Ilboudo"
+              placeholderTextColor={theme.colors.textMuted}
+              value={ownerName}
+              onChangeText={setOwnerName}
+            />
+          </View>
+
+          <PrimaryButton
+            label={loading ? 'Création...' : 'Créer mon entreprise'}
+            onPress={handleRegister}
+            disabled={loading}
+            size="lg"
+          />
+        </GlassCard>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 };

@@ -1,4 +1,4 @@
-# 🚀 Déploiement Rapide - MonPetitBiz
+# 🚀 Déploiement Rapide - Bambu
 
 ## Déploiement en 5 Minutes
 
@@ -25,8 +25,8 @@ Créer une base PostgreSQL sur [Supabase](https://supabase.com) ou [Neon](https:
 ### 3. **Déployer**
 ```bash
 # Cloner et déployer
-git clone https://github.com/your-username/MonPetitBiz.git
-cd MonPetitBiz
+git clone https://github.com/your-username/Bambu.git
+cd Bambu
 ./scripts/deploy-vercel.sh
 ```
 
@@ -117,4 +117,4 @@ Voir le guide complet : [Database Troubleshooting](./docs/database-connection-tr
 
 - 🔧 [Troubleshooting Connexion DB](./docs/database-connection-troubleshooting.md)
 - 🗄️ [Guide Supabase](./SUPABASE.md)
-- 🐛 [Issues GitHub](https://github.com/your-username/MonPetitBiz/issues)
+- 🐛 [Issues GitHub](https://github.com/your-username/Bambu/issues)

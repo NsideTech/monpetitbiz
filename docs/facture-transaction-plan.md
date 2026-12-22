@@ -96,7 +96,7 @@ flowchart LR
 - Date, type : Vente / Vente à crédit
 - Lignes : Produit, quantité, prix unitaire, montant
 - Total TTC
-- Mention « Merci pour votre confiance » / « MonPetitBiz »
+- Mention « Merci pour votre confiance » / « Bambu »
 
 ### Pour une dépense
 
@@ -136,7 +136,7 @@ flowchart LR
 
 2. **Flux**
    - Clic « Facture » → génération PDF → `Share.shareAsync()`
-   - Titre : « Facture MonPetitBiz »
+   - Titre : « Facture Bambu »
    - Fichier : PDF généré
    - Options : WhatsApp, Messages, etc.
 
@@ -186,7 +186,7 @@ flowchart LR
   <div class="row"><span>Produit</span><span>{{product}}</span></div>
   <div class="row"><span>Quantité</span><span>{{quantity}}</span></div>
   <div class="row total"><span>TOTAL</span><span>{{amount}} {{currency}}</span></div>
-  <p style="margin-top: 24px; font-size: 11px; color: #666;">Généré par MonPetitBiz</p>
+  <p style="margin-top: 24px; font-size: 11px; color: #666;">Généré par Bambu</p>
 </body>
 </html>
 ```

@@ -38,6 +38,7 @@ export type BusinessInfo = {
   currency: string;
   timezone: string;
   country: string | null;
+  activityType: string | null;
 };
 
 export type DashboardSummary = {

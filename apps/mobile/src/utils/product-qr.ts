@@ -1,11 +1,11 @@
 /**
- * Product QR code format for MonPetitBiz.
- * Format: monpetitbiz://product/{businessId}/{productId}
- * - Reconnaissable uniquement par notre solution (préfixe monpetitbiz://)
+ * Product QR code format for Bambu.
+ * Format: bambu://product/{businessId}/{productId}
+ * - Reconnaissable uniquement par notre solution (préfixe bambu://)
  * - Associé par entreprise (businessId)
  */
 
-const SCHEME = 'monpetitbiz';
+const SCHEME = 'bambu';
 
 export function buildProductQrPayload(
   businessId: string,
@@ -32,6 +32,6 @@ export function parseProductQrPayload(data: string): ProductQrPayload | null {
   return { businessId, productId };
 }
 
-export function isMonPetitBizProductQr(data: string): boolean {
+export function isBambuProductQr(data: string): boolean {
   return parseProductQrPayload(data) !== null;
 }

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# MonPetitBiz Quick Start Script
+# Bambu Quick Start Script
 # This script helps you get the application running quickly
 
 set -e
 
-echo "🚀 MonPetitBiz Quick Start"
+echo "🚀 Bambu Quick Start"
 echo "=========================="
 
 # Check if Node.js is installed
@@ -24,12 +24,14 @@ fi
 
 echo "✅ Node.js $(node -v) detected"
 
-# Check if PostgreSQL is installed
-if ! command -v psql &> /dev/null; then
-    echo "⚠️  PostgreSQL is not installed or not in PATH."
-    echo "   Please install PostgreSQL 13+ and make sure it's running."
-    echo "   macOS: brew install postgresql"
-    echo "   Ubuntu: sudo apt-get install postgresql postgresql-contrib"
+# Check if PostgreSQL is available (local or Docker)
+if ! command -v psql &> /dev/null && ! command -v docker &> /dev/null; then
+    echo "⚠️  Neither PostgreSQL nor Docker is available."
+    echo "   Install Docker Desktop: https://www.docker.com/products/docker-desktop/"
+    echo "   Or install PostgreSQL 13+ locally."
+    echo ""
+elif ! command -v psql &> /dev/null; then
+    echo "ℹ️  PostgreSQL CLI not found — setup will use Docker (npm run db:up)."
     echo ""
 fi
 

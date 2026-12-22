@@ -543,7 +543,7 @@ export class PDFGenerationService {
         {{/if}}
         
         <div class="footer">
-            <p>Rapport généré le {{report.generatedAt}} par MonPetitBiz</p>
+            <p>Rapport généré le {{report.generatedAt}} par Bambu</p>
             <p>Ce rapport est confidentiel et destiné uniquement à l'usage interne de {{business.name}}</p>
         </div>
     </div>

@@ -44,7 +44,7 @@ export async function createNestApplication(expressInstance?: express.Express, o
     }));
 
     // Enable CORS
-    // FRONTEND_URL should point to the admin portal URL (e.g., https://admin.monpetitbiz.com)
+    // FRONTEND_URL should point to the admin portal URL (e.g., https://admin.bambu.com)
     // In development, all origins are allowed for easier testing
     app.enableCors({
         origin: process.env.NODE_ENV === 'production'
@@ -64,7 +64,7 @@ export async function createNestApplication(expressInstance?: express.Express, o
     // Swagger/OpenAPI
     const useHttps = process.env.USE_HTTPS === 'true';
     const config = new DocumentBuilder()
-        .setTitle('MonPetitBiz WhatsApp Bot API')
+        .setTitle('Bambu WhatsApp Bot API')
         .setDescription('API for WhatsApp bot and dashboard')
         .setVersion('1.0.0')
         .addBearerAuth(
@@ -79,12 +79,12 @@ export async function createNestApplication(expressInstance?: express.Express, o
             'JWT-auth'
         )
         .addServer(useHttps ? 'https://localhost:3000' : 'http://localhost:3000', 'Development server')
-        .addServer('https://api.monpetitbiz.com', 'Production server')
+        .addServer('https://api.bambu.com', 'Production server')
         .build();
 
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document, {
-        customSiteTitle: 'MonPetitBiz API Documentation',
+        customSiteTitle: 'Bambu API Documentation',
         customfavIcon: '/favicon.ico',
         customJs: [
             // Vercel Speed Insights for Web Vitals tracking

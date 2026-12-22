@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# MonPetitBiz - Supabase Schema Verification
+# Bambu - Supabase Schema Verification
 # Usage: ./scripts/verify-supabase-schema.sh
 
 set -e
 
-echo "🔍 Verifying Supabase schema for MonPetitBiz..."
+echo "🔍 Verifying Supabase schema for Bambu..."
 
 # Colors for output
 RED='\033[0;31m'
@@ -36,7 +36,7 @@ fi
 
 echo -e "${GREEN}✅ Connected to Supabase successfully${NC}"
 
-# Expected tables for MonPetitBiz
+# Expected tables for Bambu
 EXPECTED_TABLES=(
     "businesses"
     "users" 
@@ -177,7 +177,7 @@ if [ ${#MISSING_TABLES[@]} -eq 0 ] && [ "$MIGRATION_COUNT" -gt 0 ]; then
     echo -e "${GREEN}🎉 Schema verification PASSED!${NC}"
     echo -e "${GREEN}✅ All required tables are present${NC}"
     echo -e "${GREEN}✅ Migrations are properly recorded${NC}"
-    echo -e "${GREEN}✅ Database is ready for MonPetitBiz${NC}"
+    echo -e "${GREEN}✅ Database is ready for Bambu${NC}"
     
     echo -e "\n${BLUE}📱 Supabase Dashboard:${NC}"
     PROJECT_REF=$(echo "$DATABASE_URL" | grep -o 'db\.[^.]*\.supabase\.co' | cut -d'.' -f2)

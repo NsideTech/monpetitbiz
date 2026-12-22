@@ -1,4 +1,4 @@
-# 🚀 MonPetitBiz - Roadmap Produit 2026-2027
+# 🚀 Bambu - Roadmap Produit 2026-2027
 
 *Dernière mise à jour : Février 2026*
 
@@ -240,7 +240,7 @@
 #### 🤖 Intelligence Artificielle Avancée
 **Priorité : MOYENNE | Impact : Différenciation**
 
-**Objectif** : Transformer MonPetitBiz en assistant business intelligent
+**Objectif** : Transformer Bambu en assistant business intelligent
 
 **Livrables** :
 
@@ -604,7 +604,7 @@
 
 ## 🌟 Vision 2028 et Au-Delà
 
-**MonPetitBiz deviendra la plateforme de référence pour la gestion de micro-entreprises en Afrique, connectant 5 millions de commerçants et créant un écosystème complet incluant :**
+**Bambu deviendra la plateforme de référence pour la gestion de micro-entreprises en Afrique, connectant 5 millions de commerçants et créant un écosystème complet incluant :**
 
 - 🌍 **40 pays africains** couverts
 - 💼 **5M commerçants** actifs
@@ -612,7 +612,7 @@
 - 🛒 **10B€** GMV annuel
 - 🤖 **IA générative** pour assistance business personnalisée
 - 🌐 **Expansion internationale** (Asie du Sud-Est, Amérique Latine)
-- 🎓 **Université MonPetitBiz** : formation entrepreneuriat digital
+- 🎓 **Université Bambu** : formation entrepreneuriat digital
 - 🏆 **Certification qualité** : label "Commerce de confiance"
 
 **Impact Social Cible** :
@@ -623,7 +623,7 @@
 
 ---
 
-**MonPetitBiz - Digitaliser l'économie informelle africaine, une conversation WhatsApp à la fois.** 🚀
+**Bambu - Digitaliser l'économie informelle africaine, une conversation WhatsApp à la fois.** 🚀
 
 ---
 

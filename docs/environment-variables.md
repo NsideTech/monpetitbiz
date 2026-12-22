@@ -1,6 +1,6 @@
 # Environment Variables Reference
 
-This document provides a comprehensive reference for all environment variables used in the MonPetitBiz WhatsApp Bot application.
+This document provides a comprehensive reference for all environment variables used in the Bambu WhatsApp Bot application.
 
 ## Core Application Configuration
 
@@ -11,7 +11,7 @@ This document provides a comprehensive reference for all environment variables u
 | `DATABASE_PORT` | ✅ | 5432 | PostgreSQL database port |
 | `DATABASE_USERNAME` | ✅ | postgres | Database username |
 | `DATABASE_PASSWORD` | ✅ | - | Database password |
-| `DATABASE_NAME` | ✅ | monpetitbiz | Database name |
+| `DATABASE_NAME` | ✅ | bambu | Database name |
 
 ### JWT Authentication
 | Variable | Required | Default | Description |
@@ -29,7 +29,7 @@ This document provides a comprehensive reference for all environment variables u
 |----------|----------|---------|-------------|
 | `PORT` | ❌ | 9000 | Application port |
 | `NODE_ENV` | ❌ | development | Environment: development, production, test |
-| `FRONTEND_URL` | ❌ | http://localhost:3001 | Admin portal URL for CORS configuration (e.g., https://admin.monpetitbiz.com) |
+| `FRONTEND_URL` | ❌ | http://localhost:3001 | Admin portal URL for CORS configuration (e.g., https://admin.bambu.com) |
 
 ## WhatsApp Integration (Twilio - Primary)
 
@@ -142,7 +142,7 @@ DATABASE_HOST=prod-db.example.com
 DATABASE_PORT=5432
 DATABASE_USERNAME=app_user
 DATABASE_PASSWORD=secure_password_here
-DATABASE_NAME=monpetitbiz_prod
+DATABASE_NAME=bambu_prod
 
 # JWT
 JWT_SECRET=your-super-secure-jwt-secret-key-at-least-32-characters-long
@@ -175,7 +175,7 @@ SUPABASE_STORAGE_BUCKET=reports
 
 # Logging
 LOG_LEVEL=info
-LOG_FILE=/var/log/monpetitbiz/app.log
+LOG_FILE=/var/log/bambu/app.log
 
 # Rate Limiting
 RATE_LIMIT_TTL=60
@@ -189,7 +189,7 @@ DATABASE_HOST=localhost
 DATABASE_PORT=5432
 DATABASE_USERNAME=postgres
 DATABASE_PASSWORD=dev_password
-DATABASE_NAME=monpetitbiz_dev
+DATABASE_NAME=bambu_dev
 
 # JWT
 JWT_SECRET=dev-jwt-secret-key-change-in-production
@@ -223,7 +223,7 @@ DATABASE_HOST=localhost
 DATABASE_PORT=5432
 DATABASE_USERNAME=test_user
 DATABASE_PASSWORD=test_password
-DATABASE_NAME=monpetitbiz_test
+DATABASE_NAME=bambu_test
 
 # JWT
 JWT_SECRET=test-jwt-secret-key-for-testing-only

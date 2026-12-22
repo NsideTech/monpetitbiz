@@ -258,7 +258,7 @@ export class CartHandlers {
       }
 
       // Generate invoice
-      const businessName = userContext.businessName || 'MonPetitBiz';
+      const businessName = userContext.businessName || 'Bambu';
       const invoice = await this.invoiceService.generateInvoice(session, businessName);
       const invoiceText = this.invoiceService.generateInvoiceText(invoice);
 

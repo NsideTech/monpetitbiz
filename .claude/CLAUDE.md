@@ -1,4 +1,4 @@
-# MonPetitBiz — Agent Instructions
+# Bambu — Agent Instructions
 
 ## Contexte projet
 WhatsApp bot NestJS pour micro-entreprises en Afrique.

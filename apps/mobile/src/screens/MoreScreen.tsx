@@ -14,12 +14,17 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {GlassCard} from '../components/GlassCard';
+import {ActivityTypePicker} from '../components/ActivityTypePicker';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {SectionHeader} from '../components/SectionHeader';
 import {useAuth} from '../auth/auth-context';
 import {fetchBusinessInfo, updateBusinessInfo} from '../api/mobile-api';
 import {BusinessInfo} from '../api/types';
 import {MainStackParamList} from '../navigation/types';
+import {
+  ActivityType,
+  getActivityTypeLabel,
+} from '../constants/activity-types';
 import {tokenStorage} from '../storage/token-storage';
 import {theme} from '../theme';
 
@@ -60,6 +65,7 @@ export const MoreScreen = () => {
   const [bizOwner, setBizOwner] = useState('');
   const [bizCurrency, setBizCurrency] = useState('');
   const [bizCountry, setBizCountry] = useState('');
+  const [bizActivityType, setBizActivityType] = useState<ActivityType | null>(null);
   const [savingBiz, setSavingBiz] = useState(false);
   const [bizEditing, setBizEditing] = useState(false);
 
@@ -76,6 +82,7 @@ export const MoreScreen = () => {
       setBizOwner(info.ownerName ?? '');
       setBizCurrency(info.currency ?? 'XOF');
       setBizCountry(info.country ?? '');
+      setBizActivityType((info.activityType as ActivityType | null) ?? null);
     } catch {
       // silently fail -- info will be blank
     } finally {
@@ -92,13 +99,19 @@ export const MoreScreen = () => {
     (bizName.trim() !== (businessInfo.name ?? '') ||
       bizOwner.trim() !== (businessInfo.ownerName ?? '') ||
       bizCurrency !== (businessInfo.currency ?? 'XOF') ||
-      bizCountry !== (businessInfo.country ?? ''));
+      bizCountry !== (businessInfo.country ?? '') ||
+      bizActivityType !== (businessInfo.activityType as ActivityType | null));
 
   const handleSaveBusiness = async () => {
     if (!accessToken || !businessInfo) return;
 
     if (bizName.trim().length < 2) {
       Alert.alert('Erreur', "Le nom de l'entreprise doit contenir au moins 2 caractères.");
+      return;
+    }
+
+    if (!bizActivityType) {
+      Alert.alert('Erreur', "Veuillez sélectionner un secteur d'activité.");
       return;
     }
 
@@ -109,6 +122,7 @@ export const MoreScreen = () => {
       if (bizOwner.trim() !== (businessInfo.ownerName ?? '')) updates.ownerName = bizOwner.trim();
       if (bizCurrency !== (businessInfo.currency ?? 'XOF')) updates.currency = bizCurrency;
       if (bizCountry !== (businessInfo.country ?? '')) updates.country = bizCountry;
+      if (bizActivityType !== businessInfo.activityType) updates.activityType = bizActivityType;
 
       const updated = await updateBusinessInfo(accessToken, updates);
       setBusinessInfo(updated);
@@ -127,6 +141,7 @@ export const MoreScreen = () => {
       setBizOwner(businessInfo.ownerName ?? '');
       setBizCurrency(businessInfo.currency ?? 'XOF');
       setBizCountry(businessInfo.country ?? '');
+      setBizActivityType((businessInfo.activityType as ActivityType | null) ?? null);
     }
     setBizEditing(false);
   };
@@ -139,7 +154,7 @@ export const MoreScreen = () => {
 
     setSending(true);
     try {
-      const subject = encodeURIComponent(`[MonPetitBiz App] Message de ${contactName.trim()}`);
+      const subject = encodeURIComponent(`[Bambu App] Message de ${contactName.trim()}`);
       const body = encodeURIComponent(
         `Nom: ${contactName.trim()}\n` +
         `Téléphone: ${profile?.phoneNumber ?? 'N/A'}\n` +
@@ -147,7 +162,7 @@ export const MoreScreen = () => {
         `Version: ${APP_VERSION} (${BUILD_NUMBER})\n\n` +
         `Message:\n${contactMessage.trim()}`
       );
-      const url = `mailto:support@monpetitbiz.com?subject=${subject}&body=${body}`;
+      const url = `mailto:support@bambu.com?subject=${subject}&body=${body}`;
 
       const canOpen = await Linking.canOpenURL(url);
       if (canOpen) {
@@ -157,7 +172,7 @@ export const MoreScreen = () => {
       } else {
         Alert.alert(
           'Email non disponible',
-          'Aucune application email configurée. Contactez-nous à support@monpetitbiz.com',
+          'Aucune application email configurée. Contactez-nous à support@bambu.com',
         );
       }
     } catch {
@@ -203,7 +218,7 @@ export const MoreScreen = () => {
             <Text style={styles.appIcon}>{'💼'}</Text>
           </View>
           <View style={styles.appInfo}>
-            <Text style={styles.appName}>MonPetitBiz</Text>
+            <Text style={styles.appName}>Bambu</Text>
             <Text style={styles.appTagline}>
               Gestion simplifiée pour votre entreprise
             </Text>
@@ -307,6 +322,12 @@ export const MoreScreen = () => {
                 onChangeText={setBizOwner}
               />
 
+              <Text style={styles.fieldLabel}>Secteur d'activité</Text>
+              <ActivityTypePicker
+                value={bizActivityType}
+                onChange={setBizActivityType}
+              />
+
               <Text style={styles.fieldLabel}>Devise</Text>
               <View style={styles.chipRow}>
                 {CURRENCIES.map(c => (
@@ -369,6 +390,13 @@ export const MoreScreen = () => {
               </View>
               <View style={styles.divider} />
               <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Secteur</Text>
+                <Text style={styles.infoValue}>
+                  {getActivityTypeLabel(businessInfo?.activityType)}
+                </Text>
+              </View>
+              <View style={styles.divider} />
+              <View style={styles.infoRow}>
                 <Text style={styles.infoLabel}>Code</Text>
                 <Text style={[styles.infoValue, styles.codeValue]}>
                   {businessInfo?.businessCode ?? '—'}
@@ -418,6 +446,13 @@ export const MoreScreen = () => {
               <Text style={styles.infoLabel}>Code</Text>
               <Text style={[styles.infoValue, styles.codeValue]}>
                 {businessInfo.businessCode}
+              </Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Secteur</Text>
+              <Text style={styles.infoValue}>
+                {getActivityTypeLabel(businessInfo.activityType)}
               </Text>
             </View>
             <View style={styles.divider} />
@@ -475,7 +510,7 @@ export const MoreScreen = () => {
 
       {/* Footer */}
       <Text style={styles.footer}>
-        MonPetitBiz v{APP_VERSION} — Fait avec ❤️ au Burkina Faso
+        Bambu v{APP_VERSION} — Fait avec ❤️ au Burkina Faso
       </Text>
     </ScrollView>
     </KeyboardAvoidingView>

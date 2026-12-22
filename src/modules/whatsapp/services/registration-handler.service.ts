@@ -1,12 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConversationStateService, RegistrationState, MerchantOnboardingState } from './conversation-state.service';
 import { AuthService } from '../../auth/auth.service';
-import { UserRole } from '../../auth/entities/user.entity';
 import { NLPService } from './nlp.service';
 import { ConflictResolutionService } from './conflict-resolution.service';
 import { OnboardingMessagesService, BusinessDetails, ErrorContext } from './onboarding-messages.service';
 import { StockService } from '../../stock/stock.service';
 import { ProductNormalizerService } from '../../stock/services/product-normalizer.service';
+import {
+  getActivityTypeHelpMessage,
+  getActivityTypeLabel,
+  getActivityTypeSelectionMessage,
+  parseActivityTypeSelection,
+} from '../../../shared/constants/activity-types';
 
 export interface RegistrationResponse {
   message: string;
@@ -134,6 +139,9 @@ export class RegistrationHandlerService {
 
       case 'business_info':
         return await this.handleBusinessInfo(phoneNumber, message, state);
+
+      case 'activity_type_selection':
+        return await this.handleActivityTypeSelection(phoneNumber, message, state);
 
       case 'owner_name':
         return await this.handleOwnerName(phoneNumber, message, state);
@@ -406,20 +414,19 @@ export class RegistrationHandlerService {
 
     const businessName = trimmedMessage;
 
-    // Store business name and move to owner name collection
-    // Preserve all existing state data
+    // Store business name and move to activity type selection
     this.conversationStateService.setRegistrationState(phoneNumber, {
       ...state,
       businessName: businessName,
-      step: 'merchant_owner_name'
+      step: 'activity_type_selection'
     });
 
     this.logger.debug(`Merchant business name collected for ${phoneNumber}: ${businessName}`);
 
     return {
-      message: this.getMerchantOwnerNameMessage(businessName),
+      message: `✅ **Entreprise :** "${businessName}"\n\n${getActivityTypeSelectionMessage()}`,
       completed: false,
-      nextStep: 'merchant_owner_name'
+      nextStep: 'activity_type_selection'
     };
   }
 
@@ -491,7 +498,11 @@ export class RegistrationHandlerService {
     this.logger.debug(`Merchant owner name collected for ${phoneNumber}: ${ownerName}`);
 
     return {
-      message: this.getMerchantConfirmationMessage(businessName, ownerName),
+      message: this.getMerchantConfirmationMessage(
+        businessName,
+        ownerName,
+        state.activityType,
+      ),
       completed: false,
       nextStep: 'merchant_confirmation'
     };
@@ -570,18 +581,27 @@ export class RegistrationHandlerService {
       };
     }
 
+    if (!state.activityType) {
+      this.logger.error(`Missing activity type for merchant onboarding: ${phoneNumber}`);
+      return {
+        message: `❌ Erreur : secteur d'activité manquant.\n\n${getActivityTypeSelectionMessage()}`,
+        completed: false,
+        nextStep: 'activity_type_selection'
+      };
+    }
+
     try {
-      // Create business owner using AuthService
-      const registrationResult = await this.authService.registerBusinessOwner({
+      const registrationResult = await this.authService.createBusinessWithOwner({
         phoneNumber: phoneNumber,
         businessName: businessName,
-        role: UserRole.OWNER,
-        language: 'fr'
+        ownerName: ownerName,
+        activityType: state.activityType,
+        preferredChannel: 'whatsapp',
+        language: 'fr',
       });
 
-      // Get business code and business ID from the created business
-      const businessCode = registrationResult.user.business?.businessCode;
-      const businessId = registrationResult.user.businessId;
+      const businessCode = registrationResult.businessCode;
+      const businessId = registrationResult.owner.businessId;
 
       // Clear registration state - onboarding is complete
       this.conversationStateService.clearState(phoneNumber);
@@ -594,7 +614,7 @@ export class RegistrationHandlerService {
         completed: true,
         nextStep: 'completed',
         data: {
-          user: registrationResult.user,
+          user: registrationResult.owner,
           accessToken: registrationResult.accessToken,
           businessCode: businessCode,
           businessId: businessId
@@ -987,6 +1007,7 @@ export class RegistrationHandlerService {
     const ownerSteps = [
       { key: 'type_selection', name: 'Type de compte', emoji: '👤' },
       { key: 'business_info', name: 'Info entreprise', emoji: '🏢' },
+      { key: 'activity_type_selection', name: 'Secteur d\'activité', emoji: '📊' },
       { key: 'owner_name', name: 'Nom propriétaire', emoji: '📝' }
     ];
 
@@ -1033,6 +1054,10 @@ export class RegistrationHandlerService {
       },
       'business_info': {
         owner: '✅ Nom d\'entreprise enregistré',
+        employee: ''
+      },
+      'activity_type_selection': {
+        owner: '✅ Secteur d\'activité confirmé',
         employee: ''
       },
       'owner_name': {
@@ -1109,23 +1134,100 @@ export class RegistrationHandlerService {
     // Check if business name already exists (basic validation)
     const businessName = trimmedMessage;
 
-    // Store business name and move to owner name step
-    // Use setRegistrationState to update both step and data
+    // Store business name and move to activity type selection
     this.conversationStateService.setRegistrationState(phoneNumber, {
       ...state,
       businessName: businessName,
-      step: 'owner_name'
+      step: 'activity_type_selection'
     });
 
     this.logger.debug(`Business name collected for ${phoneNumber}: ${businessName}`);
 
     const completionMessage = this.getStepCompletionMessage('business_info', 'owner');
-    const progressBar = this.getProgressIndicator('owner_name', 'owner');
+    const progressBar = this.getProgressIndicator('activity_type_selection', 'owner');
 
     return {
-      message: `${completionMessage}\n✅ Entreprise : "${businessName}"\n\n${progressBar}\n\n📝 Quel est votre nom complet ?\n\n💡 Ce nom apparaîtra comme propriétaire de l'entreprise.`,
+      message: `${completionMessage}\n✅ Entreprise : "${businessName}"\n\n${progressBar}\n\n${getActivityTypeSelectionMessage()}`,
       completed: false,
-      nextStep: 'owner_name'
+      nextStep: 'activity_type_selection'
+    };
+  }
+
+  /**
+   * Handle activity type selection for business owner registration
+   */
+  private async handleActivityTypeSelection(
+    phoneNumber: string,
+    message: string,
+    state: RegistrationState
+  ): Promise<RegistrationResponse> {
+    const normalizedMessage = message.toLowerCase().trim();
+    const isMerchantFlow = state.type === 'merchant';
+
+    if (normalizedMessage === 'stop' || normalizedMessage === 'annuler') {
+      this.cancelRegistration(phoneNumber);
+      return {
+        message: "❌ Inscription annulée. Tapez 'bonjour' pour recommencer quand vous voulez.",
+        completed: true,
+        nextStep: 'cancelled'
+      };
+    }
+
+    if (normalizedMessage.includes('aide') || normalizedMessage.includes('help')) {
+      return {
+        message: getActivityTypeHelpMessage(),
+        completed: false,
+        nextStep: 'activity_type_selection'
+      };
+    }
+
+    const selectedActivityType = parseActivityTypeSelection(message);
+    if (!selectedActivityType) {
+      const attempts = (state.data?.activityTypeAttempts || 0) + 1;
+      this.conversationStateService.updateState(phoneNumber, {
+        activityTypeAttempts: attempts
+      });
+
+      if (attempts >= 3) {
+        return {
+          message: "🤔 **Difficultés avec le secteur d'activité**\n\n" +
+            "✅ **Tapez 1** → Service\n" +
+            "✅ **Tapez 2** → Commerce\n" +
+            "✅ **Tapez 3** → Artisanat\n\n" +
+            "Quel chiffre choisissez-vous ?",
+          completed: false,
+          nextStep: 'activity_type_selection'
+        };
+      }
+
+      return {
+        message: `❌ Choix non reconnu.\n\n${getActivityTypeSelectionMessage()}`,
+        completed: false,
+        nextStep: 'activity_type_selection'
+      };
+    }
+
+    const nextStep = isMerchantFlow ? 'merchant_owner_name' : 'owner_name';
+    const userType = isMerchantFlow ? 'owner' : 'owner';
+
+    this.conversationStateService.setRegistrationState(phoneNumber, {
+      ...state,
+      activityType: selectedActivityType,
+      step: nextStep
+    });
+
+    this.logger.debug(`Activity type selected for ${phoneNumber}: ${selectedActivityType}`);
+
+    const activityLabel = getActivityTypeLabel(selectedActivityType);
+    const progressBar = this.getProgressIndicator(nextStep, userType);
+    const ownerPrompt = isMerchantFlow
+      ? this.getMerchantOwnerNameMessage(state.businessName || '')
+      : `📝 Quel est votre nom complet ?\n\n💡 Ce nom apparaîtra comme propriétaire de l'entreprise.`;
+
+    return {
+      message: `✅ Secteur d'activité : ${activityLabel}\n\n${progressBar}\n\n${ownerPrompt}`,
+      completed: false,
+      nextStep
     };
   }
 
@@ -1410,29 +1512,42 @@ export class RegistrationHandlerService {
       };
     }
 
+    if (!state.activityType) {
+      this.logger.error(`Missing activity type for ${phoneNumber} during owner registration`);
+      return {
+        message: `❌ Erreur : secteur d'activité manquant.\n\n${getActivityTypeSelectionMessage()}`,
+        completed: false,
+        nextStep: 'activity_type_selection'
+      };
+    }
+
     try {
-      // Create business owner using AuthService
-      const registrationResult = await this.authService.registerBusinessOwner({
+      const registrationResult = await this.authService.createBusinessWithOwner({
         phoneNumber: phoneNumber,
         businessName: businessName,
-        role: 'owner' as any, // The AuthService expects UserRole.OWNER
-        language: 'fr'
+        ownerName: ownerName,
+        activityType: state.activityType,
+        preferredChannel: 'whatsapp',
+        language: 'fr',
       });
 
-      // Clear registration state
       this.conversationStateService.clearState(phoneNumber);
 
       this.logger.debug(`Business owner registration completed for ${phoneNumber}`);
 
-      // Get business code from the created business
-      const businessCode = registrationResult.user.business?.businessCode;
+      const businessCode = registrationResult.businessCode;
 
       return {
-        message: this.getBusinessOwnerCompletionSummary(businessName, ownerName, businessCode),
+        message: this.getBusinessOwnerCompletionSummary(
+          businessName,
+          ownerName,
+          businessCode,
+          state.activityType,
+        ),
         completed: true,
         nextStep: 'completed',
         data: {
-          user: registrationResult.user,
+          user: registrationResult.owner,
           accessToken: registrationResult.accessToken,
           businessCode: businessCode
         }
@@ -1710,6 +1825,9 @@ export class RegistrationHandlerService {
           "• Évitez les caractères spéciaux\n\n" +
           "💡 Exemples : \"Boutique Fatou\", \"Restaurant Chez Amadou\"";
 
+      case 'activity_type_selection':
+        return getActivityTypeHelpMessage();
+
       case 'owner_name':
         return "ℹ️ **Aide - Nom du propriétaire**\n\n" +
           "Saisissez votre nom complet tel que vous voulez qu'il apparaisse.\n\n" +
@@ -1815,13 +1933,20 @@ export class RegistrationHandlerService {
   /**
    * Generate comprehensive completion summary for business owners
    */
-  private getBusinessOwnerCompletionSummary(businessName: string, ownerName: string, businessCode: string): string {
-    const progressBar = '✅ 👤 Type de compte\n✅ 🏢 Info entreprise\n✅ 📝 Nom propriétaire';
+  private getBusinessOwnerCompletionSummary(
+    businessName: string,
+    ownerName: string,
+    businessCode: string,
+    activityType?: string,
+  ): string {
+    const progressBar = '✅ 👤 Type de compte\n✅ 🏢 Info entreprise\n✅ 📊 Secteur d\'activité\n✅ 📝 Nom propriétaire';
+    const activityLabel = activityType ? getActivityTypeLabel(activityType) : 'Non renseigné';
 
     return `🎉 **INSCRIPTION TERMINÉE AVEC SUCCÈS !**\n\n` +
-      `📊 **Progression: 3/3 (100%)**\n${progressBar}\n\n` +
+      `📊 **Progression: 4/4 (100%)**\n${progressBar}\n\n` +
       `📋 **RÉCAPITULATIF DE VOTRE COMPTE :**\n` +
       `✅ **Entreprise :** ${businessName}\n` +
+      `✅ **Secteur :** ${activityLabel}\n` +
       `✅ **Propriétaire :** ${ownerName}\n` +
       `✅ **Statut :** Propriétaire (accès complet)\n` +
       `🔑 **Code d'entreprise :** \`${businessCode}\`\n\n` +
@@ -1985,6 +2110,7 @@ export class RegistrationHandlerService {
       'type_selection': 'Choix du type de compte',
       'phone_verification': 'Vérification du téléphone',
       'business_info': 'Informations de l\'entreprise',
+      'activity_type_selection': 'Secteur d\'activité',
       'owner_name': 'Nom du propriétaire',
       'employee_info': 'Code d\'entreprise',
       'role_selection': 'Choix du rôle'
@@ -2013,8 +2139,9 @@ export class RegistrationHandlerService {
       `👋 Parfait ! Vous allez créer votre propre entreprise.\n\n` +
       `📋 **Le processus comprend :**\n` +
       `1️⃣ Nom de votre entreprise\n` +
-      `2️⃣ Votre nom en tant que propriétaire\n` +
-      `3️⃣ Création automatique de votre compte\n\n` +
+      `2️⃣ Secteur d'activité\n` +
+      `3️⃣ Votre nom en tant que propriétaire\n` +
+      `4️⃣ Création automatique de votre compte\n\n` +
       `⏱️ **Durée estimée :** 2-3 minutes\n\n` +
       `🔐 **Avantages :**\n` +
       `• Accès complet à toutes les fonctions\n` +
@@ -2029,7 +2156,7 @@ export class RegistrationHandlerService {
    * Get merchant business name collection message
    */
   private getMerchantBusinessNameMessage(): string {
-    return `📝 **ÉTAPE 1/2 - NOM DE L'ENTREPRISE**\n\n` +
+    return `📝 **ÉTAPE 1/3 - NOM DE L'ENTREPRISE**\n\n` +
       `🏢 Quel est le nom de votre entreprise ?\n\n` +
       `💡 **Exemples :**\n` +
       `• Boutique Fatou\n` +
@@ -2044,7 +2171,7 @@ export class RegistrationHandlerService {
    */
   private getMerchantOwnerNameMessage(businessName: string): string {
     return `✅ **Entreprise :** "${businessName}"\n\n` +
-      `📝 **ÉTAPE 2/2 - NOM DU PROPRIÉTAIRE**\n\n` +
+      `📝 **ÉTAPE 3/3 - NOM DU PROPRIÉTAIRE**\n\n` +
       `👤 Quel est votre nom complet ?\n\n` +
       `💡 **Exemples :**\n` +
       `• Fabrice Ilboudo\n` +
@@ -2055,9 +2182,16 @@ export class RegistrationHandlerService {
   /**
    * Get merchant confirmation message
    */
-  private getMerchantConfirmationMessage(businessName: string, ownerName: string): string {
+  private getMerchantConfirmationMessage(
+    businessName: string,
+    ownerName: string,
+    activityType?: string,
+  ): string {
+    const activityLabel = activityType ? getActivityTypeLabel(activityType) : 'Non renseigné';
+
     return `📋 **CONFIRMATION DES INFORMATIONS**\n\n` +
       `🏢 **Entreprise :** ${businessName}\n` +
+      `📊 **Secteur :** ${activityLabel}\n` +
       `👤 **Propriétaire :** ${ownerName}\n` +
       `📱 **Numéro :** ${this.formatPhoneNumber()}\n\n` +
       `⚠️ **Important :** Ces informations ne pourront plus être modifiées après création.\n\n` +

@@ -1,4 +1,4 @@
-Tu es l'orchestrateur de MonPetitBiz. Feature demandée: $ARGUMENTS
+Tu es l'orchestrateur de Bambu. Feature demandée: $ARGUMENTS
 
 ## ÉTAPE 1 — Analyste
 Lis ces fichiers en priorité selon la feature:

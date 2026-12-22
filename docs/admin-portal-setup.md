@@ -1,28 +1,28 @@
 # Admin Portal Setup Guide
 
-This guide explains how to set up and deploy the MonPetitBiz Admin Portal as a separate application.
+This guide explains how to set up and deploy the Bambu Admin Portal as a separate application.
 
 ## Overview
 
-The Admin Portal is a Next.js web application that provides a dashboard interface for business owners to manage their MonPetitBiz account. It is deployed separately from the main API backend and communicates with it via REST API calls.
+The Admin Portal is a Next.js web application that provides a dashboard interface for business owners to manage their Bambu account. It is deployed separately from the main API backend and communicates with it via REST API calls.
 
 ## Architecture
 
 ```
 ┌─────────────────┐         ┌──────────────────┐
-│  Admin Portal   │────────▶│  MonPetitBiz API │
+│  Admin Portal   │────────▶│  Bambu API │
 │  (Next.js)      │  HTTP   │  (NestJS)        │
 │                 │  + JWT  │                  │
 └─────────────────┘         └──────────────────┘
 ```
 
 - **Admin Portal**: Frontend application (Next.js, React, TypeScript)
-- **MonPetitBiz API**: Backend API (NestJS, PostgreSQL)
+- **Bambu API**: Backend API (NestJS, PostgreSQL)
 - **Communication**: REST API with JWT authentication
 
 ## Prerequisites
 
-1. **Backend API**: The MonPetitBiz API must be deployed and accessible
+1. **Backend API**: The Bambu API must be deployed and accessible
 2. **Repository**: Clone the admin portal repository
 3. **Node.js**: Version 18 or higher
 4. **Deployment Platform**: Vercel, Netlify, or similar (optional)
@@ -38,7 +38,7 @@ The backend must be configured to accept requests from the admin portal URL.
 Set the `FRONTEND_URL` environment variable in your backend deployment:
 
 ```bash
-FRONTEND_URL=https://admin.monpetitbiz.com
+FRONTEND_URL=https://admin.bambu.com
 ```
 
 For development, you can use:
@@ -74,7 +74,7 @@ Test these endpoints using the Swagger documentation at `/api` on your backend.
 
 ```bash
 git clone <admin-portal-repository-url>
-cd monpetitbiz-admin-portal
+cd bambu-admin-portal
 npm install
 ```
 
@@ -87,7 +87,7 @@ Create a `.env.local` file:
 NEXT_PUBLIC_API_URL=http://localhost:3000
 
 # Production
-NEXT_PUBLIC_API_URL=https://api.monpetitbiz.com
+NEXT_PUBLIC_API_URL=https://api.bambu.com
 ```
 
 ### 3. Development
@@ -122,7 +122,7 @@ npm start
 
 3. **Deploy**
    - Vercel will automatically deploy on every push to main branch
-   - You'll get a URL like `https://monpetitbiz-admin-portal.vercel.app`
+   - You'll get a URL like `https://bambu-admin-portal.vercel.app`
 
 4. **Update Backend CORS**
    - Set `FRONTEND_URL` in your backend to the Vercel URL
@@ -160,7 +160,7 @@ npm start
    ```nginx
    server {
        listen 80;
-       server_name admin.monpetitbiz.com;
+       server_name admin.bambu.com;
 
        location / {
            proxy_pass http://localhost:3000;
@@ -287,11 +287,11 @@ For issues:
 2. Review backend API documentation
 3. Check browser console for errors
 4. Review backend logs
-5. Contact support: support@monpetitbiz.com
+5. Contact support: support@bambu.com
 
 ## Related Documentation
 
 - [Environment Variables Guide](./environment-variables.md)
-- [MonPetitBiz API README](../README.md)
+- [Bambu API README](../README.md)
 - [Dashboard API Documentation](../openapi.yaml)
 

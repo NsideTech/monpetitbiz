@@ -58,7 +58,7 @@ export const getDatabaseConfig = (configService: ConfigService): TypeOrmModuleOp
       port: configService.get<number>('DATABASE_PORT') || 5432,
       username: configService.get<string>('DATABASE_USERNAME') || 'postgres',
       password: configService.get<string>('DATABASE_PASSWORD') || 'password',
-      database: configService.get<string>('DATABASE_NAME') || 'monpetitbiz',
+      database: configService.get<string>('DATABASE_NAME') || 'bambu',
     }),
     entities: [Business, User, OtpSession, EmployeeCode, Transaction, StockItem, ProductUnit, StockMovement, ChatMessage, Receivable, ReceivablePayment, Loan, LoanPayment],
     migrations: [__dirname + '/../migrations/*{.ts,.js}'],

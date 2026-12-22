@@ -1,10 +1,10 @@
-# MonPetitBiz - Solution de Gestion d'Entreprise via WhatsApp
+# Bambu - Solution de Gestion d'Entreprise via WhatsApp
 
 ## Vision et Mission
 
-**MonPetitBiz** est une solution innovante de gestion d'entreprise spécialement conçue pour les micro-entreprises du secteur informel en Afrique. Notre mission est de démocratiser l'accès aux outils de gestion professionnels en utilisant WhatsApp, l'application de messagerie la plus populaire du continent.
+**Bambu** est une solution innovante de gestion d'entreprise spécialement conçue pour les micro-entreprises du secteur informel en Afrique. Notre mission est de démocratiser l'accès aux outils de gestion professionnels en utilisant WhatsApp, l'application de messagerie la plus populaire du continent.
 
-### Pourquoi MonPetitBiz ?
+### Pourquoi Bambu ?
 
 - **Accessibilité** : Fonctionne sur tous les téléphones avec WhatsApp
 - **Simplicité** : Interface en langage naturel, pas de formation complexe
@@ -372,6 +372,6 @@
 
 
 
-**MonPetitBiz - Démocratiser la gestion d'entreprise en Afrique, une conversation WhatsApp à la fois.**
+**Bambu - Démocratiser la gestion d'entreprise en Afrique, une conversation WhatsApp à la fois.**
 
 *Pour plus d'informations ou pour planifier une démonstration, contactez-nous.*

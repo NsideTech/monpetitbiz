@@ -6,7 +6,7 @@ Ce guide explique comment gérer les produits avec des noms composés (plusieurs
 
 ## 🆕 Nouveauté: Codes Produits Automatiques
 
-**MonPetitBiz génère maintenant automatiquement un code pour chaque produit !**
+**Bambu génère maintenant automatiquement un code pour chaque produit !**
 
 Cela simplifie grandement l'utilisation des produits avec des noms composés :
 - ✅ Plus besoin de guillemets dans les commandes quotidiennes

@@ -215,4 +215,37 @@ describe('ConversationStateService', () => {
       });
     });
   });
+
+  describe('getRegistrationState field round-trip', () => {
+    it('returns the activity type stored during registration', () => {
+      service.setRegistrationState(testPhoneNumber, { step: 'owner_name', type: 'owner', activityType: 'commerce' });
+
+      expect(service.getRegistrationState(testPhoneNumber)?.activityType).toBe('commerce');
+    });
+
+    it('returns the country chosen during registration', () => {
+      service.setRegistrationState(testPhoneNumber, { step: 'business_info', type: 'owner', country: 'CI' });
+
+      expect(service.getRegistrationState(testPhoneNumber)?.country).toBe('CI');
+    });
+
+    it('treats merchant_conflict_resolution as a registration step', () => {
+      service.setRegistrationState(testPhoneNumber, { step: 'merchant_conflict_resolution' });
+
+      expect(service.getRegistrationState(testPhoneNumber)?.step).toBe('merchant_conflict_resolution');
+    });
+
+    it('treats country_confirmation as a registration step and keeps the offered countries', () => {
+      service.setRegistrationState(testPhoneNumber, {
+        step: 'country_confirmation',
+        resumeStep: 'business_info',
+        offeredCountryCodes: ['CI'],
+      });
+
+      const state = service.getRegistrationState(testPhoneNumber);
+      expect(state?.step).toBe('country_confirmation');
+      expect(state?.resumeStep).toBe('business_info');
+      expect(state?.offeredCountryCodes).toEqual(['CI']);
+    });
+  });
 });

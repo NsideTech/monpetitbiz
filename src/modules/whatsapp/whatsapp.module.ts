@@ -38,10 +38,13 @@ import { InvoiceModule } from '../invoice/invoice.module';
 import { ReceivableModule } from '../receivable/receivable.module';
 import { LoanModule } from '../loan/loan.module';
 
+import { CountryModule } from '../country/country.module';
+
 @Module({
   imports: [
     ConfigModule,
     AuthModule,
+    CountryModule,
     TransactionModule,
     StockModule,
     InvoiceModule,

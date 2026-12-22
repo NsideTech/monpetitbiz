@@ -13,15 +13,7 @@ import {
   Param,
   Delete
 } from '@nestjs/common';
-import {
-  IsString,
-  IsPhoneNumber,
-  IsEnum,
-  IsOptional,
-  Length,
-  IsNotEmpty,
-  IsIn,
-} from 'class-validator';
+import { IsString, IsPhoneNumber, IsEnum, IsOptional, Length, IsNotEmpty, IsIn, Matches } from 'class-validator';
 
 import { ACTIVITY_TYPE_VALUES } from '../../shared/constants/activity-types';
 
@@ -62,6 +54,11 @@ export class RegisterUserRequestDto implements RegisterUserDto {
   @IsOptional()
   @IsString()
   language?: string;
+
+  /** ISO 3166-1 alpha-2 country of the business; defaults to the phone number's region. */
+  @IsOptional()
+  @Matches(/^[A-Za-z]{2}$/, { message: 'country must be an ISO 3166-1 alpha-2 code' })
+  country?: string;
 }
 
 export class RegisterBusinessOwnerRequestDto {
@@ -85,6 +82,11 @@ export class RegisterBusinessOwnerRequestDto {
   @IsNotEmpty()
   @IsIn(ACTIVITY_TYPE_VALUES)
   activityType: string;
+
+  /** ISO 3166-1 alpha-2 country of the business; defaults to the phone number's region. */
+  @IsOptional()
+  @Matches(/^[A-Za-z]{2}$/, { message: 'country must be an ISO 3166-1 alpha-2 code' })
+  country?: string;
 }
 
 export class RegisterEmployeeRequestDto {
@@ -226,6 +228,7 @@ export class AuthController {
       activityType: registerDto.activityType,
       preferredChannel: 'mobile',
       language: registerDto.language,
+      country: registerDto.country,
     });
 
     return {
@@ -504,6 +507,7 @@ export class AuthController {
     businessName: string;
     role: UserRole;
     language?: string;
+    country?: string;
   }) {
     // This endpoint is called after OTP verification indicates needsRegistration: true
     const result = await this.authService.registerUser({
@@ -511,6 +515,7 @@ export class AuthController {
       businessName: body.businessName,
       role: body.role,
       language: body.language,
+      country: body.country,
     });
 
     return {

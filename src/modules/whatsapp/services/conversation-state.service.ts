@@ -9,8 +9,10 @@ export interface ConversationState {
   lastActivityAt?: Date;
 }
 
+export type OwnerResumeStep = 'business_info' | 'merchant_business_name';
+
 export interface RegistrationState {
-  step: 'type_selection' | 'phone_verification' | 'business_info' | 'activity_type_selection' | 'owner_name' | 'employee_info' | 'role_selection' | 'merchant_onboarding_start' | 'merchant_conflict_resolution' | 'merchant_business_name' | 'merchant_owner_name' | 'merchant_confirmation' | 'product_setup';
+  step: 'type_selection' | 'phone_verification' | 'business_info' | 'activity_type_selection' | 'owner_name' | 'employee_info' | 'role_selection' | 'merchant_onboarding_start' | 'merchant_conflict_resolution' | 'merchant_business_name' | 'merchant_owner_name' | 'merchant_confirmation' | 'product_setup' | 'country_confirmation';
   type?: 'owner' | 'employee' | 'merchant';
   phoneNumber?: string;
   businessCode?: string;
@@ -19,6 +21,10 @@ export interface RegistrationState {
   ownerName?: string;
   activityType?: string;
   country?: string;
+  /** Owner step to resume once the business country is confirmed. */
+  resumeStep?: OwnerResumeStep;
+  /** Live country codes in the order they were listed, so a numeric answer maps to a stable choice. */
+  offeredCountryCodes?: string[];
   extractedPhoneNumber?: string;
   role?: 'owner' | 'seller' | 'manager';
   conflictType?: 'owner_exists' | 'employee_exists';
@@ -182,15 +188,10 @@ export class ConversationStateService {
       return null;
     }
 
+    // Spread every stored field: an explicit whitelist silently dropped activityType and country.
     return {
+      ...(state.data as Partial<RegistrationState>),
       step: state.step as RegistrationState['step'],
-      type: state.data.type,
-      phoneNumber: state.data.phoneNumber,
-      businessCode: state.data.businessCode,
-      businessName: state.data.businessName,
-      employeeName: state.data.employeeName,
-      ownerName: state.data.ownerName,
-      role: state.data.role,
       data: state.data,
     };
   }
@@ -238,9 +239,11 @@ export class ConversationStateService {
       'employee_info',
       'role_selection',
       'merchant_onboarding_start',
+      'merchant_conflict_resolution',
       'merchant_business_name',
       'merchant_owner_name',
-      'merchant_confirmation'
+      'merchant_confirmation',
+      'country_confirmation'
     ];
     return registrationSteps.includes(step);
   }

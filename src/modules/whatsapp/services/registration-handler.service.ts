@@ -1,5 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ConversationStateService, RegistrationState, MerchantOnboardingState } from './conversation-state.service';
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { ConversationStateService, RegistrationState, MerchantOnboardingState, OwnerResumeStep } from './conversation-state.service';
+import { CountryService } from '../../country/country.service';
+import { COUNTRY_NOT_OPEN, isWaitlistOptOutMessage } from '../../country/country.types';
+import { Country } from '../../country/entities/country.entity';
+import { regionOfPhoneNumber } from '../../../shared/phone/phone-number';
 import { AuthService } from '../../auth/auth.service';
 import { NLPService } from './nlp.service';
 import { ConflictResolutionService } from './conflict-resolution.service';
@@ -12,6 +16,10 @@ import {
   getActivityTypeSelectionMessage,
   parseActivityTypeSelection,
 } from '../../../shared/constants/activity-types';
+
+const WAITLIST_PRIVACY_NOTICE =
+  '🔒 Votre numéro sert uniquement à vous prévenir. Tapez RETIRER pour que nous le supprimions.';
+const WAITLIST_REMOVED_MESSAGE = "✅ Votre numéro a été supprimé de notre liste d'attente.";
 
 export interface RegistrationResponse {
   message: string;
@@ -40,6 +48,7 @@ export class RegistrationHandlerService {
     private readonly onboardingMessagesService: OnboardingMessagesService,
     private readonly stockService: StockService,
     private readonly productNormalizer: ProductNormalizerService,
+    private readonly countryService: CountryService,
   ) { }
 
   /**
@@ -52,6 +61,11 @@ export class RegistrationHandlerService {
       // Handle session extension requests
       if (this.isSessionExtensionRequest(message)) {
         return this.handleSessionExtension(phoneNumber);
+      }
+
+      if (isWaitlistOptOutMessage(message) && await this.countryService.removeFromWaitlist(phoneNumber)) {
+        this.conversationStateService.clearState(phoneNumber);
+        return { message: WAITLIST_REMOVED_MESSAGE, completed: true, nextStep: 'waitlist_removed' };
       }
 
       // Check if user is already in registration flow
@@ -167,6 +181,9 @@ export class RegistrationHandlerService {
 
       case 'merchant_confirmation':
         return await this.handleMerchantConfirmation(phoneNumber, message, state);
+
+      case 'country_confirmation':
+        return await this.handleCountryConfirmation(phoneNumber, message, state);
 
       case 'product_setup':
         // Product setup step is no longer part of the onboarding flow
@@ -291,8 +308,13 @@ export class RegistrationHandlerService {
     }
 
     // No conflict - proceed to business name collection
+    const countryCheck = await this.ensureCountryForOwner(phoneNumber, 'merchant_business_name', {});
+    if ('response' in countryCheck) {
+      return countryCheck.response;
+    }
     this.conversationStateService.setRegistrationState(phoneNumber, {
-      step: 'merchant_business_name'
+      step: 'merchant_business_name',
+      country: countryCheck.country
     });
 
     return {
@@ -339,8 +361,13 @@ export class RegistrationHandlerService {
 
     if (choiceResult.action === 'create_business') {
       // Employee chose to create new business - proceed to business name collection
+      const countryCheck = await this.ensureCountryForOwner(phoneNumber, 'merchant_business_name', {});
+      if ('response' in countryCheck) {
+        return countryCheck.response;
+      }
       this.conversationStateService.setRegistrationState(phoneNumber, {
-        step: 'merchant_business_name'
+        step: 'merchant_business_name',
+        country: countryCheck.country
       });
 
       return {
@@ -598,6 +625,7 @@ export class RegistrationHandlerService {
         activityType: state.activityType,
         preferredChannel: 'whatsapp',
         language: 'fr',
+        country: state.country,
       });
 
       const businessCode = registrationResult.businessCode;
@@ -622,6 +650,9 @@ export class RegistrationHandlerService {
       };
 
     } catch (error) {
+      if (this.isCountryClosedError(error)) {
+        return await this.closeRegistrationWithWaitlist(phoneNumber, state.country ?? null);
+      }
       this.logger.error(`Error during merchant onboarding for ${phoneNumber}:`, error);
 
       let errorContext: ErrorContext;
@@ -891,20 +922,23 @@ export class RegistrationHandlerService {
     );
 
     if (isOwnerSelection) {
+      this.logger.debug(`User ${phoneNumber} selected owner type`);
+
+      const countryCheck = await this.ensureCountryForOwner(phoneNumber, 'business_info', { type: 'owner', phoneNumber });
+      if ('response' in countryCheck) {
+        return countryCheck.response;
+      }
+
       // Update state to business owner flow
       this.conversationStateService.setRegistrationState(phoneNumber, {
         step: 'business_info',
         type: 'owner',
-        phoneNumber: phoneNumber
+        phoneNumber: phoneNumber,
+        country: countryCheck.country
       });
 
-      this.logger.debug(`User ${phoneNumber} selected owner type`);
-
-      const completionMessage = this.getStepCompletionMessage('type_selection', 'owner');
-      const progressBar = this.getProgressIndicator('business_info', 'owner');
-
       return {
-        message: `${completionMessage}\n\n🏢 Parfait ! Créons votre entreprise.\n\n${progressBar}\n\n📝 Quel est le nom de votre entreprise ?\n\n💡 Exemple : \"Boutique Fatou\" ou \"Restaurant Chez Amadou\"`,
+        message: this.getOwnerBusinessNamePrompt(),
         completed: false,
         nextStep: 'business_info'
       };
@@ -1529,6 +1563,7 @@ export class RegistrationHandlerService {
         activityType: state.activityType,
         preferredChannel: 'whatsapp',
         language: 'fr',
+        country: state.country,
       });
 
       this.conversationStateService.clearState(phoneNumber);
@@ -1554,6 +1589,9 @@ export class RegistrationHandlerService {
       };
 
     } catch (error) {
+      if (this.isCountryClosedError(error)) {
+        return await this.closeRegistrationWithWaitlist(phoneNumber, state.country ?? null);
+      }
       this.logger.error(`Error during business owner registration for ${phoneNumber}:`, error);
 
       // Handle specific error types
@@ -2155,6 +2193,116 @@ export class RegistrationHandlerService {
   /**
    * Get merchant business name collection message
    */
+  /**
+   * The phone prefix is only a hint: when it does not match an open country, the owner is asked
+   * where the business is located, so a foreign SIM does not block a legitimate signup.
+   */
+  private async ensureCountryForOwner(
+    phoneNumber: string,
+    resumeStep: OwnerResumeStep,
+    ownerState: Partial<RegistrationState>,
+  ): Promise<{ country: string } | { response: RegistrationResponse }> {
+    const phoneCountry = regionOfPhoneNumber(phoneNumber);
+    const availability = await this.countryService.getSignupAvailability(phoneCountry);
+    if (availability.status === 'live') {
+      return { country: availability.country.code };
+    }
+
+    const liveCountries = await this.countryService.listLiveCountries();
+    if (liveCountries.length === 0) {
+      return { response: await this.closeRegistrationWithWaitlist(phoneNumber, phoneCountry) };
+    }
+
+    this.conversationStateService.setRegistrationState(phoneNumber, {
+      ...ownerState,
+      step: 'country_confirmation',
+      resumeStep,
+      offeredCountryCodes: liveCountries.map(country => country.code),
+    });
+    return {
+      response: { message: this.getCountryQuestionMessage(liveCountries), completed: false, nextStep: 'country_confirmation' },
+    };
+  }
+
+  private async handleCountryConfirmation(
+    phoneNumber: string,
+    message: string,
+    state: RegistrationState,
+  ): Promise<RegistrationResponse> {
+    const answer = message.trim().toLowerCase();
+
+    if (answer === 'stop' || answer === 'annuler') {
+      this.cancelRegistration(phoneNumber);
+      return {
+        message: "❌ Inscription annulée. Tapez 'bonjour' pour recommencer quand vous voulez.",
+        completed: true,
+        nextStep: 'cancelled'
+      };
+    }
+
+    if (answer === '0') {
+      return this.closeRegistrationWithWaitlist(phoneNumber, regionOfPhoneNumber(phoneNumber));
+    }
+
+    const offeredCodes = state.offeredCountryCodes ?? [];
+    const choice = /^\d+$/.test(answer) ? Number(answer) : NaN;
+    const chosenCode = offeredCodes[choice - 1];
+    const resumeStep = state.resumeStep ?? 'business_info';
+
+    if (!chosenCode) {
+      const liveCountries = await this.countryService.listLiveCountries();
+      this.conversationStateService.setRegistrationState(phoneNumber, {
+        step: 'country_confirmation',
+        offeredCountryCodes: liveCountries.map(country => country.code),
+      });
+      return { message: this.getCountryQuestionMessage(liveCountries), completed: false, nextStep: 'country_confirmation' };
+    }
+
+    this.conversationStateService.setRegistrationState(phoneNumber, { step: resumeStep, country: chosenCode });
+    return {
+      message: resumeStep === 'business_info' ? this.getOwnerBusinessNamePrompt() : this.getMerchantBusinessNameMessage(),
+      completed: false,
+      nextStep: resumeStep
+    };
+  }
+
+  private async closeRegistrationWithWaitlist(phoneNumber: string, countryCode: string | null): Promise<RegistrationResponse> {
+    const availability = await this.countryService.getSignupAvailability(countryCode);
+    const paused = availability.status === 'paused';
+    const countryName = availability.status === 'live' ? availability.country.name : availability.countryName;
+
+    await this.countryService.addToWaitlist(phoneNumber, countryCode);
+    this.conversationStateService.clearState(phoneNumber);
+    this.logger.log(JSON.stringify({ event: 'registration.waitlisted', countryCode, paused }));
+
+    const where = countryName ? `dans votre pays (${countryName})` : 'dans votre pays';
+    const message = paused
+      ? `⏸️ Les nouvelles inscriptions sont temporairement suspendues ${where}.\n\n` +
+        'Nous avons noté votre numéro et nous vous préviendrons dès la reprise.\n\n' + WAITLIST_PRIVACY_NOTICE
+      : `🌍 Bambu n'est pas encore disponible ${where}.\n\n` +
+        "Nous avons noté votre numéro et nous vous préviendrons dès l'ouverture.\n\n" + WAITLIST_PRIVACY_NOTICE;
+
+    return { message, completed: true, nextStep: 'waitlisted' };
+  }
+
+  private isCountryClosedError(error: unknown): boolean {
+    return error instanceof ForbiddenException && error.message === COUNTRY_NOT_OPEN;
+  }
+
+  private getCountryQuestionMessage(liveCountries: Country[]): string {
+    const options = liveCountries.map((country, index) => `${index + 1}. ${country.name}`).join('\n');
+    return "🌍 Bambu est disponible pour l'instant en :\n" +
+      `${options}\n\n` +
+      "Votre commerce est-il situé dans l'un de ces pays ?\n" +
+      'Répondez avec le numéro, ou 0 si votre commerce est ailleurs.';
+  }
+
+  private getOwnerBusinessNamePrompt(): string {
+    const completionMessage = this.getStepCompletionMessage('type_selection', 'owner');
+    const progressBar = this.getProgressIndicator('business_info', 'owner');
+    return `${completionMessage}\n\n🏢 Parfait ! Créons votre entreprise.\n\n${progressBar}\n\n📝 Quel est le nom de votre entreprise ?\n\n💡 Exemple : \"Boutique Fatou\" ou \"Restaurant Chez Amadou\"`;
+  }
+
   private getMerchantBusinessNameMessage(): string {
     return `📝 **ÉTAPE 1/3 - NOM DE L'ENTREPRISE**\n\n` +
       `🏢 Quel est le nom de votre entreprise ?\n\n` +

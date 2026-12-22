@@ -7,6 +7,15 @@ import { NLPService } from '../nlp.service';
 import { ConflictResolutionService } from '../conflict-resolution.service';
 import { StockService } from '../../../stock/stock.service';
 import { ProductNormalizerService } from '../../../stock/services/product-normalizer.service';
+import { CountryService } from '../../../country/country.service';
+
+const openIvoryCoast = { code: 'CI', name: "Côte d'Ivoire", status: 'live', currency: 'XOF', timezone: 'Africa/Abidjan', locale: 'fr-CI' };
+const mockCountryService = {
+  getSignupAvailability: jest.fn(async () => ({ status: 'live', country: openIvoryCoast })),
+  listLiveCountries: jest.fn(async () => [openIvoryCoast]),
+  addToWaitlist: jest.fn(),
+  removeFromWaitlist: jest.fn(async () => false),
+};
 
 describe('RegistrationHandlerService - Messages Integration', () => {
     let registrationHandler: RegistrationHandlerService;
@@ -68,6 +77,7 @@ describe('RegistrationHandlerService - Messages Integration', () => {
                     provide: StockService,
                     useValue: mockStockService,
                 },
+                { provide: CountryService, useValue: mockCountryService },
                 {
                     provide: ProductNormalizerService,
                     useValue: {

@@ -13,6 +13,8 @@ import { Receivable } from '../modules/receivable/entities/receivable.entity';
 import { ReceivablePayment } from '../modules/receivable/entities/receivable-payment.entity';
 import { Loan } from '../modules/loan/entities/loan.entity';
 import { LoanPayment } from '../modules/loan/entities/loan-payment.entity';
+import { Country } from '../modules/country/entities/country.entity';
+import { CountryWaitlistEntry } from '../modules/country/entities/country-waitlist-entry.entity';
 import { Notification } from '../modules/notification/entities/notification.entity';
 
 // Load environment variables
@@ -58,9 +60,9 @@ const configObj: any = {
     port: parseInt(process.env.DATABASE_PORT || process.env.DB_PORT || '5432'),
     username: process.env.DATABASE_USERNAME || process.env.DB_USERNAME || 'postgres',
     password: process.env.DATABASE_PASSWORD || process.env.DB_PASSWORD || 'password',
-    database: process.env.DATABASE_NAME || process.env.DB_NAME || 'monpetitbiz',
+    database: process.env.DATABASE_NAME || process.env.DB_NAME || 'bambu',
   }),
-  entities: [Business, User, OtpSession, EmployeeCode, Transaction, StockItem, ProductUnit, StockMovement, ChatMessage, Receivable, ReceivablePayment, Loan, LoanPayment, Notification],
+  entities: [Business, User, OtpSession, EmployeeCode, Transaction, StockItem, ProductUnit, StockMovement, ChatMessage, Receivable, ReceivablePayment, Loan, LoanPayment, Notification, Country, CountryWaitlistEntry],
   migrations: [
     __dirname + '/../database/migrations/*{.ts,.js}',
     __dirname + '/../migrations/*{.ts,.js}'

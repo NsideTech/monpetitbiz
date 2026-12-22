@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Phase C du plan d'alignement MonPetitBiz → GESCOM.
+Phase C du plan d'alignement Bambu → GESCOM.
 Sans ce moteur, GESCOM est une calculatrice. Avec lui, c'est un outil de discipline commerciale.
 
 Durée estimée : 4 semaines, 1 développeur.

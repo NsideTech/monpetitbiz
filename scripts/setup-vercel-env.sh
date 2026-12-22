@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# MonPetitBiz - Vercel Environment Variables Setup
+# Bambu - Vercel Environment Variables Setup
 # Usage: ./scripts/setup-vercel-env.sh
 
 set -e

@@ -1,4 +1,4 @@
-# MonPetitBiz - WhatsApp Business Bot
+# Bambu - WhatsApp Business Bot
 
 A WhatsApp bot designed for micro-businesses in the informal sector in Africa to record business transactions, track inventory, and generate financial reports through natural language conversations.
 
@@ -68,7 +68,7 @@ Before you begin, ensure you have the following installed:
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd monpetitbiz
+cd bambu
 
 # Install dependencies
 npm install
@@ -89,7 +89,7 @@ DATABASE_HOST=localhost
 DATABASE_PORT=5432
 DATABASE_USERNAME=postgres
 DATABASE_PASSWORD=your_password
-DATABASE_NAME=monpetitbiz
+DATABASE_NAME=bambu
 
 # JWT Configuration
 JWT_SECRET=your-super-secret-jwt-key
@@ -128,7 +128,7 @@ brew services start postgresql
 sudo systemctl start postgresql
 
 # Create database
-createdb monpetitbiz
+createdb bambu
 
 # Run database migrations (optional - app uses synchronize in development)
 npm run migration:run
@@ -478,13 +478,13 @@ For comprehensive troubleshooting information, see the [Database Connection Trou
    pg_isready -h localhost -p 5432
    
    # Create the database if it doesn't exist
-   createdb monpetitbiz
+   createdb bambu
    
    # Verify database exists
-   psql -l | grep monpetitbiz
+   psql -l | grep bambu
    
    # Test connection
-   psql -d monpetitbiz -c "SELECT version();"
+   psql -d bambu -c "SELECT version();"
    ```
 
 2. **WhatsApp Webhook Not Receiving Messages**
@@ -515,7 +515,7 @@ For comprehensive troubleshooting information, see the [Database Connection Trou
 npm run start:dev
 
 # For production, use PM2 or similar
-pm2 logs monpetitbiz
+pm2 logs bambu
 ```
 
 ## 🚀 Deployment

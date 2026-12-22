@@ -14,6 +14,8 @@ export interface ActionValidationResult {
     onboardingPrompt?: string;
 }
 
+import { isWaitlistOptOutMessage } from '../../country/country.types';
+
 @Injectable()
 export class OnboardingCheckMiddleware {
     private readonly logger = new Logger(OnboardingCheckMiddleware.name);
@@ -120,6 +122,11 @@ export class OnboardingCheckMiddleware {
             'hello',
             'hi'
         ];
+
+        // Unregistered waitlisted numbers must reach the registration handler to opt out.
+        if (isWaitlistOptOutMessage(message)) {
+            return true;
+        }
 
         return onboardingTriggers.some(trigger =>
             normalizedMessage.includes(trigger)

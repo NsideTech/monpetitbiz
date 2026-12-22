@@ -308,7 +308,7 @@ export const ProductsScreen = () => {
       if (!granted) {
         Alert.alert(
           'Permission requise',
-          'MonPetitBiz a besoin d\'accéder à la caméra pour scanner les QR codes.',
+          'Bambu a besoin d\'accéder à la caméra pour scanner les QR codes.',
         );
         return;
       }
@@ -673,7 +673,7 @@ export const ProductsScreen = () => {
               QR code — {qrProduct?.product}
             </Text>
             <Text style={styles.qrHint}>
-              Scannez ce QR avec MonPetitBiz pour accéder au produit
+              Scannez ce QR avec Bambu pour accéder au produit
             </Text>
             {qrProduct && profile?.businessId && (
               <View style={styles.qrContainer}>

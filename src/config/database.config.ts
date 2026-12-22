@@ -13,6 +13,8 @@ import { Receivable } from '../modules/receivable/entities/receivable.entity';
 import { ReceivablePayment } from '../modules/receivable/entities/receivable-payment.entity';
 import { Loan } from '../modules/loan/entities/loan.entity';
 import { LoanPayment } from '../modules/loan/entities/loan-payment.entity';
+import { Country } from '../modules/country/entities/country.entity';
+import { CountryWaitlistEntry } from '../modules/country/entities/country-waitlist-entry.entity';
 
 // Helper function to parse DATABASE_URL
 function parseDatabaseUrl(url?: string): {
@@ -58,9 +60,9 @@ export const getDatabaseConfig = (configService: ConfigService): TypeOrmModuleOp
       port: configService.get<number>('DATABASE_PORT') || 5432,
       username: configService.get<string>('DATABASE_USERNAME') || 'postgres',
       password: configService.get<string>('DATABASE_PASSWORD') || 'password',
-      database: configService.get<string>('DATABASE_NAME') || 'monpetitbiz',
+      database: configService.get<string>('DATABASE_NAME') || 'bambu',
     }),
-    entities: [Business, User, OtpSession, EmployeeCode, Transaction, StockItem, ProductUnit, StockMovement, ChatMessage, Receivable, ReceivablePayment, Loan, LoanPayment],
+    entities: [Business, User, OtpSession, EmployeeCode, Transaction, StockItem, ProductUnit, StockMovement, ChatMessage, Receivable, ReceivablePayment, Loan, LoanPayment, Country, CountryWaitlistEntry],
     migrations: [__dirname + '/../migrations/*{.ts,.js}'],
     synchronize: false, // Always use migrations for schema changes
     logging: configService.get('NODE_ENV') === 'development',

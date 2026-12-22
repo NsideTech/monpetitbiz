@@ -265,6 +265,47 @@ describe('BotController', () => {
       expect(result.message).toContain('Bienvenue');
     });
 
+    describe('first message from an unauthenticated user', () => {
+      const registrationResponse = {
+        message: '👋 Bienvenue sur Bambu',
+        completed: false,
+        nextStep: 'type_selection',
+      };
+
+      const arrangeUnauthenticated = () => {
+        authService.getUserByPhone.mockResolvedValue(null);
+        const registrationHandlerService = testingModule.get(RegistrationHandlerService);
+        jest.spyOn(registrationHandlerService, 'isInRegistrationFlow').mockReturnValue(false);
+        jest.spyOn(registrationHandlerService, 'handleRegistrationMessage').mockResolvedValue(registrationResponse as any);
+        return registrationHandlerService;
+      };
+
+      it('calls handleRegistrationMessage once per unauthenticated greeting', async () => {
+        const registrationHandlerService = arrangeUnauthenticated();
+
+        await controller.processMessage({ ...mockMessage, body: 'bonjour' });
+
+        expect(registrationHandlerService.handleRegistrationMessage).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls handleRegistrationMessage once per unauthenticated non-greeting message', async () => {
+        const registrationHandlerService = arrangeUnauthenticated();
+
+        await controller.processMessage({ ...mockMessage, body: 'inscription' });
+
+        expect(registrationHandlerService.handleRegistrationMessage).toHaveBeenCalledTimes(1);
+      });
+
+      it('sends the response of that single call to the user', async () => {
+        arrangeUnauthenticated();
+        const twilioWhatsAppService = testingModule.get(TwilioWhatsAppService);
+
+        await controller.processMessage({ ...mockMessage, body: 'bonjour' });
+
+        expect(twilioWhatsAppService.sendMessage).toHaveBeenCalledWith(mockMessage.from, registrationResponse.message);
+      });
+    });
+
     it('should handle invalid commands', async () => {
       // Mock user context
       authService.getUserByPhone.mockResolvedValue(mockUser as any);

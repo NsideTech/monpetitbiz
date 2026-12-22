@@ -4,9 +4,17 @@ export class AddBusinessCodeToBusiness1729225200000 implements MigrationInterfac
     name = 'AddBusinessCodeToBusiness1729225200000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        // Check if the businessCode column already exists
         const table = await queryRunner.getTable('businesses');
-        const businessCodeColumn = table?.findColumnByName('businessCode');
+        if (!table) {
+            return;
+        }
+
+        // business_code is the canonical column (see AddBusinessCodeAndEmployeeName1700000000001).
+        if (table.findColumnByName('business_code')) {
+            return;
+        }
+
+        const businessCodeColumn = table.findColumnByName('businessCode');
         
         if (!businessCodeColumn) {
             // Add the businessCode column as nullable first

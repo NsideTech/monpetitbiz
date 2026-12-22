@@ -1,4 +1,4 @@
-# MonPetitBiz Mobile App
+# Bambu Mobile App
 
 Application mobile React Native (Expo) pour la gestion d'entreprise avec chatbot intégré.
 
@@ -15,7 +15,7 @@ Application mobile React Native (Expo) pour la gestion d'entreprise avec chatbot
 - Node.js >= 18
 - npm ou yarn
 - iOS Simulator (macOS) ou Android Studio (tous OS)
-- Backend API MonPetitBiz en cours d'exécution
+- Backend API Bambu en cours d'exécution
 
 ## Installation
 

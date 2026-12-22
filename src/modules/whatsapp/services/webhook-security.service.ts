@@ -11,13 +11,10 @@ export class WebhookSecurityService {
     this.appSecret = this.configService.get<string>('WHATSAPP_APP_SECRET');
 
     if (!this.appSecret) {
-      if (this.configService.get<string>('NODE_ENV') === 'production') {
-        throw new Error(
-          'WHATSAPP_APP_SECRET is required in production. ' +
-          'Set this environment variable before starting the server.',
-        );
-      }
-      this.logger.warn('WHATSAPP_APP_SECRET not configured — webhook signature verification disabled (dev only).');
+      this.logger.warn(
+        'WHATSAPP_APP_SECRET not configured — Meta (Cloud API) webhook HMAC verification cannot succeed in production. ' +
+          'Twilio webhooks are unaffected. Set WHATSAPP_APP_SECRET when using Meta-signed webhooks.',
+      );
     }
   }
 
@@ -26,8 +23,14 @@ export class WebhookSecurityService {
    */
   verifyWebhookSignature(payload: string, signature: string): boolean {
     if (!this.appSecret) {
-      this.logger.warn('Skipping signature verification - WHATSAPP_APP_SECRET not configured');
-      return true; // Allow in development/testing
+      if (this.configService.get<string>('NODE_ENV') === 'production') {
+        this.logger.error(
+          'Meta webhook signature rejected: WHATSAPP_APP_SECRET is not set (required to verify HMAC)',
+        );
+        return false;
+      }
+      this.logger.warn('Skipping Meta signature verification — WHATSAPP_APP_SECRET not configured (non-production)');
+      return true;
     }
 
     if (!signature) {

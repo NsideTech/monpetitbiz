@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * MonPetitBiz - Supabase SQL Generator
+ * Bambu - Supabase SQL Generator
  * Generates a complete SQL file from TypeORM migrations for Supabase
  */
 
@@ -14,7 +14,7 @@ const migrationsDir = path.join(__dirname, '../src/migrations');
 const outputFile = path.join(__dirname, '../supabase-schema.sql');
 
 // Header for the SQL file
-let sqlContent = `-- MonPetitBiz Database Schema for Supabase
+let sqlContent = `-- Bambu Database Schema for Supabase
 -- Generated on ${new Date().toISOString()}
 -- This file contains all migrations converted to pure SQL
 

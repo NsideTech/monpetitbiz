@@ -1,4 +1,4 @@
-# 🔧 Database Connection Troubleshooting - MonPetitBiz
+# 🔧 Database Connection Troubleshooting - Bambu
 
 ## Erreurs Courantes
 
@@ -97,13 +97,13 @@ Si vous préférez travailler en local pendant le développement :
 
 3. **Mettre à jour DATABASE_URL** (dans `.env` ou export)
    ```bash
-   export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/monpetitbiz"
+   export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/bambu"
    # Ou utilisez les variables individuelles
    export DATABASE_HOST="localhost"
    export DATABASE_PORT="5432"
    export DATABASE_USERNAME="postgres"
    export DATABASE_PASSWORD="postgres"
-   export DATABASE_NAME="monpetitbiz"
+   export DATABASE_NAME="bambu"
    ```
 
 4. **Exécuter les migrations**

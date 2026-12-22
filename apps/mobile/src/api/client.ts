@@ -25,11 +25,21 @@ export const apiRequest = async <T>(
   }
 
   const url = `${API_BASE_URL}${path}`;
-  const response = await fetch(url, {
-    method: options.method ?? 'GET',
-    headers,
-    body: options.body ? JSON.stringify(options.body) : undefined,
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: options.method ?? 'GET',
+      headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+    });
+  } catch (error) {
+    const detail =
+      error instanceof Error ? error.message : 'Network request failed';
+    console.error('[API] Network error', {url, detail});
+    throw new Error(
+      `Serveur inaccessible (${API_BASE_URL}). Démarrez l'API avec « npm run start:dev » à la racine du projet, puis vérifiez apiBaseUrl dans app.json.`,
+    );
+  }
 
   if (!response.ok) {
     if (response.status === 401 && onUnauthorized) {
@@ -44,7 +54,18 @@ export const apiRequest = async <T>(
       body: options.body ?? null,
       errorText,
     });
-    throw new Error(errorText || `Request failed: ${response.status}`);
+    let message = errorText || `Request failed: ${response.status}`;
+    try {
+      const parsed = JSON.parse(errorText) as {message?: string | string[]};
+      if (parsed.message) {
+        message = Array.isArray(parsed.message)
+          ? parsed.message.join(', ')
+          : parsed.message;
+      }
+    } catch {
+      // keep raw errorText
+    }
+    throw new Error(message);
   }
 
   return (await response.json()) as T;

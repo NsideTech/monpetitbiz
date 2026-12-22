@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# MonPetitBiz - Production Database Setup Script
+# Bambu - Production Database Setup Script
 # Usage: ./scripts/setup-production-db.sh
 
 set -e
 
-echo "🗄️ Setting up production database for MonPetitBiz..."
+echo "🗄️ Setting up production database for Bambu..."
 
 # Colors for output
 RED='\033[0;31m'

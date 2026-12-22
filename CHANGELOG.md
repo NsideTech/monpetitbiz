@@ -1,4 +1,4 @@
-# 📋 Changelog - MonPetitBiz WhatsApp Bot
+# 📋 Changelog - Bambu WhatsApp Bot
 
 ## 🚀 Version 2.0.0 - Améliorations Majeures
 

@@ -13,7 +13,12 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -30,7 +35,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "MonPetitBiz a besoin de la caméra pour scanner les QR codes produits.",
+          "cameraPermission": "Bambu a besoin de la caméra pour scanner les QR codes produits.",
           "barcodeScannerEnabled": true
         }
       ]

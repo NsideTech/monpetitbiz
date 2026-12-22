@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: MonPetitBiz WhatsApp Bot API
+  title: Bambu WhatsApp Bot API
   description: |
     A WhatsApp bot API for micro-businesses in Africa to record transactions, 
     track inventory, and generate financial reports through natural language conversations.
@@ -20,8 +20,8 @@ info:
     
   version: 1.0.0
   contact:
-    name: MonPetitBiz Support
-    email: support@monpetitbiz.com
+    name: Bambu Support
+    email: support@bambu.com
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -29,7 +29,7 @@ info:
 servers:
   - url: http://localhost:3000
     description: Development server
-  - url: https://api.monpetitbiz.com
+  - url: https://api.bambu.com
     description: Production server
 
 tags:

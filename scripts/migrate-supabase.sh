@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# MonPetitBiz - Supabase Migration Script
+# Bambu - Supabase Migration Script
 # Usage: ./scripts/migrate-supabase.sh
 
 set -e
 
-echo "🗄️ Migrating MonPetitBiz to Supabase..."
+echo "🗄️ Migrating Bambu to Supabase..."
 
 # Colors for output
 RED='\033[0;31m'
@@ -151,4 +151,4 @@ echo "4. ✅ Set up database backups (automatic with Supabase)"
 echo "5. ✅ Monitor database performance in dashboard"
 
 echo ""
-echo -e "${GREEN}🚀 Your MonPetitBiz database is ready on Supabase!${NC}"
+echo -e "${GREEN}🚀 Your Bambu database is ready on Supabase!${NC}"

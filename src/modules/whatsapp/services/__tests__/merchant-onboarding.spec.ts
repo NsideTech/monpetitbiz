@@ -7,7 +7,15 @@ import { ConflictResolutionService } from '../conflict-resolution.service';
 import { OnboardingMessagesService } from '../onboarding-messages.service';
 import { StockService } from '../../../stock/stock.service';
 import { ProductNormalizerService } from '../../../stock/services/product-normalizer.service';
-import { UserRole } from '../../../auth/entities/user.entity';
+import { CountryService } from '../../../country/country.service';
+
+const openIvoryCoast = { code: 'CI', name: "Côte d'Ivoire", status: 'live', currency: 'XOF', timezone: 'Africa/Abidjan', locale: 'fr-CI' };
+const mockCountryService = {
+  getSignupAvailability: jest.fn(async () => ({ status: 'live', country: openIvoryCoast })),
+  listLiveCountries: jest.fn(async () => [openIvoryCoast]),
+  addToWaitlist: jest.fn(),
+  removeFromWaitlist: jest.fn(async () => false),
+};
 
 describe('RegistrationHandlerService - Merchant Onboarding', () => {
   let service: RegistrationHandlerService;
@@ -25,14 +33,11 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
   };
 
   const mockAuthService = {
-    registerBusinessOwner: jest.fn().mockImplementation((phoneNumber) => {
-      if (phoneNumber === '+226701234567') {
-        throw new Error('User with this phone number already exists.');
-      }
-      return Promise.resolve({
-        user: { id: 'user-1', phoneNumber },
-        business: { id: 'business-1', name: 'Test Business', businessCode: 'ABC123' }
-      });
+    createBusinessWithOwner: jest.fn().mockResolvedValue({
+      owner: { id: 'user-1', phoneNumber: '+226000000000', businessId: 'business-1' },
+      business: { id: 'business-1', name: 'Test Business', businessCode: 'ABC123' },
+      businessCode: 'ABC123',
+      accessToken: 'mock-token',
     }),
   };
 
@@ -99,6 +104,7 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
             setUnitPrice: jest.fn().mockResolvedValue(undefined),
           },
         },
+        { provide: CountryService, useValue: mockCountryService },
         {
           provide: ProductNormalizerService,
           useValue: {
@@ -217,9 +223,9 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
       const result = await service.handleRegistrationMessage(phoneNumber, businessName);
 
       expect(result.completed).toBe(false);
-      expect(result.nextStep).toBe('merchant_owner_name');
+      expect(result.nextStep).toBe('activity_type_selection');
       expect(result.message).toContain('Boutique Fatou');
-      expect(result.message).toContain('NOM DU PROPRIÉTAIRE');
+      expect(result.message).toContain('secteur d\'activité');
       // Service might use setRegistrationState or updateState
       expect(
         mockConversationStateService.updateState.mock.calls.length + 
@@ -236,6 +242,7 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
         type: 'merchant' as const,
         phoneNumber: phoneNumber,
         businessName: businessName,
+        activityType: 'commerce',
       };
 
       mockConversationStateService.getRegistrationState.mockReturnValue(state);
@@ -247,6 +254,7 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
       expect(result.message).toContain('CONFIRMATION DES INFORMATIONS');
       expect(result.message).toContain(businessName);
       expect(result.message).toContain(ownerName);
+      expect(result.message).toContain('Commerce');
       // Service might use setRegistrationState or updateState
       expect(
         mockConversationStateService.updateState.mock.calls.length + 
@@ -265,21 +273,22 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
         phoneNumber: phoneNumber,
         businessName: businessName,
         ownerName: ownerName,
-      };
-
-      const mockUser = {
-        id: '123',
-        phoneNumber: phoneNumber,
-        business: { businessCode: 'ABC123' },
+        activityType: 'service',
       };
 
       const mockRegistrationResult = {
-        user: mockUser,
+        owner: {
+          id: '123',
+          phoneNumber: phoneNumber,
+          businessId: 'business-1',
+        },
+        business: { id: 'business-1', businessCode: 'ABC123' },
+        businessCode: 'ABC123',
         accessToken: 'mock-token',
       };
 
       mockConversationStateService.getRegistrationState.mockReturnValue(state);
-      mockAuthService.registerBusinessOwner.mockResolvedValue(mockRegistrationResult);
+      mockAuthService.createBusinessWithOwner.mockResolvedValue(mockRegistrationResult);
 
       const result = await service.handleRegistrationMessage(phoneNumber, message);
 
@@ -290,10 +299,12 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
       expect(result.message).toContain(ownerName);
       expect(result.message).toContain('ABC123');
       
-      expect(mockAuthService.registerBusinessOwner).toHaveBeenCalledWith({
+      expect(mockAuthService.createBusinessWithOwner).toHaveBeenCalledWith({
         phoneNumber: phoneNumber,
         businessName: businessName,
-        role: UserRole.OWNER,
+        ownerName: ownerName,
+        activityType: 'service',
+        preferredChannel: 'whatsapp',
         language: 'fr',
       });
       
@@ -350,10 +361,11 @@ describe('RegistrationHandlerService - Merchant Onboarding', () => {
         phoneNumber: phoneNumber,
         businessName: 'Boutique Fatou',
         ownerName: 'Fabrice Ilboudo',
+        activityType: 'artisanat',
       };
 
       mockConversationStateService.getRegistrationState.mockReturnValue(state);
-      mockAuthService.registerBusinessOwner.mockRejectedValue(
+      mockAuthService.createBusinessWithOwner.mockRejectedValue(
         new Error('User with this phone number already exists.')
       );
 

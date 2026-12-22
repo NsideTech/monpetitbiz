@@ -184,7 +184,7 @@
     - Test concurrent customer operations and data consistency
     - _Requirements: Performance optimization_
 
-- [ ] 10. Integration with existing MonPetitBiz features
+- [ ] 10. Integration with existing Bambu features
   - [ ] 10.1 Update TransactionService for customer integration
     - Modify transaction creation to suggest existing customers
     - Add customer linking during transaction recording

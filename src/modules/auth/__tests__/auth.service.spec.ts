@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { CountryService } from '../../country/country.service';
 import { Repository } from 'typeorm';
 import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 
@@ -70,6 +71,12 @@ describe('AuthService', () => {
           useValue: mockConfigService,
         },
         {
+          provide: CountryService,
+          useValue: {
+            getLiveCountryOrThrow: jest.fn(async (code: string) => ({ code, status: 'live', currency: 'XOF', timezone: 'Africa/Abidjan', locale: 'fr-CI' })),
+          },
+        },
+        {
           provide: PhoneValidationService,
           useValue: {
             extractCountryFromWhatsApp: jest.fn(),
@@ -107,6 +114,20 @@ describe('AuthService', () => {
           attempts: 0,
         })
       );
+    });
+
+    it('normalizes a 10-digit Ivorian local number to E.164', async () => {
+      mockOtpSessionRepository.save.mockResolvedValue({});
+
+      await service.sendOTP('0707123456');
+
+      expect(mockOtpSessionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ phoneNumber: '+2250707123456' })
+      );
+    });
+
+    it('rejects an impossible local number with a BadRequestException', async () => {
+      await expect(service.sendOTP('123')).rejects.toThrow('INVALID_PHONE_NUMBER');
     });
   });
 
@@ -217,8 +238,9 @@ describe('AuthService', () => {
       });
       expect(mockBusinessRepository.create).toHaveBeenCalledWith({
         name: 'Test Business',
+        country: 'BF',
         currency: 'XOF',
-        timezone: 'Africa/Dakar',
+        timezone: 'Africa/Abidjan',
       });
       expect(mockUserRepository.create).toHaveBeenCalledWith({
         phoneNumber: '+226123456789',

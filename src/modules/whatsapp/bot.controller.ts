@@ -8,7 +8,7 @@ import { ProductNormalizerService } from '../stock/services/product-normalizer.s
 import { ReportService } from '../report/report.service';
 import { WhatsappService } from './whatsapp.service';
 import { TwilioWhatsAppService } from './services/twilio-whatsapp.service';
-import { RegistrationHandlerService } from './services/registration-handler.service';
+import { RegistrationHandlerService, RegistrationResponse } from './services/registration-handler.service';
 import { OnboardingCheckMiddleware } from './middleware/onboarding-check.middleware';
 import { HelpService, HelpContext } from './services/help.service';
 import { UnitCommandHandler } from './services/unit-command-handler.service';
@@ -129,7 +129,7 @@ export class BotController {
           );
           
           if (registrationResult.nextStep !== 'not_registration') {
-            return await this.handleRegistrationFlow(message);
+            return await this.handleRegistrationFlow(message, registrationResult);
           }
           
           // Fallback to authentication required
@@ -146,7 +146,7 @@ export class BotController {
 
         // If it's a registration message, handle it
         if (registrationResult.nextStep !== 'not_registration') {
-          return await this.handleRegistrationFlow(message);
+          return await this.handleRegistrationFlow(message, registrationResult);
         }
 
         // If not registration and not authenticated, require authentication
@@ -1239,9 +1239,16 @@ export class BotController {
   /**
    * Handle registration flow messages
    */
-  private async handleRegistrationFlow(message: ProcessedMessage): Promise<BotResponse> {
+  /**
+   * A result already computed by the caller must be reused: handling the same message
+   * twice advances the registration state machine twice.
+   */
+  private async handleRegistrationFlow(
+    message: ProcessedMessage,
+    precomputedResult?: RegistrationResponse,
+  ): Promise<BotResponse> {
     try {
-      const registrationResult = await this.registrationHandlerService.handleRegistrationMessage(
+      const registrationResult = precomputedResult ?? await this.registrationHandlerService.handleRegistrationMessage(
         message.from,
         message.body
       );
@@ -1325,7 +1332,7 @@ export class BotController {
           await this.sendSuccessMessage(phoneNumber, successMessage);
 
           // Send welcome message to the new administrator
-          const welcomeMessage = `🎉 **Bienvenue dans MonPetitBiz !**\n\n` +
+          const welcomeMessage = `🎉 **Bienvenue dans Bambu !**\n\n` +
             `Vous avez été ajouté comme administrateur de l'entreprise **${result.user.business.name}**.\n\n` +
             `✅ **Vous pouvez maintenant :**\n` +
             `• Gérer les produits et le stock\n` +

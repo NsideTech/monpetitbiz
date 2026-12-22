@@ -18,6 +18,7 @@ import { ReportModule } from './modules/report/report.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { CountryModule } from './modules/country/country.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { NotificationModule } from './modules/notification/notification.module';
     DashboardModule,
     ChatModule,
     NotificationModule,
+    CountryModule,
   ],
   controllers: [AppController],
   providers: [

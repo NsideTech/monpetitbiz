@@ -1,6 +1,6 @@
-# HTTPS Setup Guide for MonPetitBiz
+# HTTPS Setup Guide for Bambu
 
-This guide explains how to set up HTTPS for your MonPetitBiz application in different environments.
+This guide explains how to set up HTTPS for your Bambu application in different environments.
 
 ## 🔒 Quick Start (Development)
 
@@ -58,19 +58,19 @@ sudo apt-get update
 sudo apt-get install certbot
 
 # Generate certificate for your domain
-sudo certbot certonly --standalone -d api.monpetitbiz.com
+sudo certbot certonly --standalone -d api.bambu.com
 
 # Certificates will be in:
-# /etc/letsencrypt/live/api.monpetitbiz.com/privkey.pem
-# /etc/letsencrypt/live/api.monpetitbiz.com/fullchain.pem
+# /etc/letsencrypt/live/api.bambu.com/privkey.pem
+# /etc/letsencrypt/live/api.bambu.com/fullchain.pem
 ```
 
 Update your production `.env`:
 
 ```env
 USE_HTTPS=true
-SSL_KEY_PATH=/etc/letsencrypt/live/api.monpetitbiz.com/privkey.pem
-SSL_CERT_PATH=/etc/letsencrypt/live/api.monpetitbiz.com/fullchain.pem
+SSL_KEY_PATH=/etc/letsencrypt/live/api.bambu.com/privkey.pem
+SSL_CERT_PATH=/etc/letsencrypt/live/api.bambu.com/fullchain.pem
 ```
 
 ### Option 2: Reverse Proxy (Nginx/Apache)
@@ -78,10 +78,10 @@ SSL_CERT_PATH=/etc/letsencrypt/live/api.monpetitbiz.com/fullchain.pem
 Keep the app running on HTTP and use a reverse proxy for SSL termination:
 
 ```nginx
-# /etc/nginx/sites-available/monpetitbiz
+# /etc/nginx/sites-available/bambu
 server {
     listen 443 ssl;
-    server_name api.monpetitbiz.com;
+    server_name api.bambu.com;
 
     ssl_certificate /path/to/certificate.pem;
     ssl_certificate_key /path/to/private-key.pem;
@@ -98,7 +98,7 @@ server {
 # Redirect HTTP to HTTPS
 server {
     listen 80;
-    server_name api.monpetitbiz.com;
+    server_name api.bambu.com;
     return 301 https://$server_name$request_uri;
 }
 ```
@@ -257,9 +257,9 @@ sudo crontab -e
 sudo certbot renew
 
 # Restart your application
-pm2 restart monpetitbiz
+pm2 restart bambu
 # or
-sudo systemctl restart monpetitbiz
+sudo systemctl restart bambu
 ```
 
 ## 🚀 Deployment Scripts

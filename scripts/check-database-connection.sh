@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Database Connection Check Script for MonPetitBiz
+# Database Connection Check Script for Bambu
 # This script checks database connectivity and configuration
 
 set -e
 
-echo "🔍 MonPetitBiz Database Connection Check"
+echo "🔍 Bambu Database Connection Check"
 echo "========================================"
 echo ""
 

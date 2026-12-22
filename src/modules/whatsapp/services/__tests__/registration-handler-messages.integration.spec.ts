@@ -7,6 +7,15 @@ import { NLPService } from '../nlp.service';
 import { ConflictResolutionService } from '../conflict-resolution.service';
 import { StockService } from '../../../stock/stock.service';
 import { ProductNormalizerService } from '../../../stock/services/product-normalizer.service';
+import { CountryService } from '../../../country/country.service';
+
+const openIvoryCoast = { code: 'CI', name: "Côte d'Ivoire", status: 'live', currency: 'XOF', timezone: 'Africa/Abidjan', locale: 'fr-CI' };
+const mockCountryService = {
+  getSignupAvailability: jest.fn(async () => ({ status: 'live', country: openIvoryCoast })),
+  listLiveCountries: jest.fn(async () => [openIvoryCoast]),
+  addToWaitlist: jest.fn(),
+  removeFromWaitlist: jest.fn(async () => false),
+};
 
 describe('RegistrationHandlerService - Messages Integration', () => {
     let registrationHandler: RegistrationHandlerService;
@@ -17,7 +26,7 @@ describe('RegistrationHandlerService - Messages Integration', () => {
 
     beforeEach(async () => {
         const mockAuthService = {
-            registerBusinessOwner: jest.fn(),
+            createBusinessWithOwner: jest.fn(),
         };
 
         const mockConversationStateService = {
@@ -68,6 +77,7 @@ describe('RegistrationHandlerService - Messages Integration', () => {
                     provide: StockService,
                     useValue: mockStockService,
                 },
+                { provide: CountryService, useValue: mockCountryService },
                 {
                     provide: ProductNormalizerService,
                     useValue: {
@@ -208,25 +218,25 @@ describe('RegistrationHandlerService - Messages Integration', () => {
                 type: 'merchant',
                 phoneNumber: phoneNumber,
                 businessName: 'Test Business',
-                ownerName: 'Test Owner'
+                ownerName: 'Test Owner',
+                activityType: 'commerce',
             });
 
             jest.spyOn(conversationState, 'isStateExpired').mockReturnValue(false);
 
-            // Mock successful business creation
-            const mockUser = {
-                id: 'user-id',
-                phoneNumber: phoneNumber,
+            jest.spyOn(authService, 'createBusinessWithOwner').mockResolvedValue({
+                owner: {
+                    id: 'user-id',
+                    phoneNumber: phoneNumber,
+                    businessId: 'business-id',
+                },
                 business: {
                     id: 'business-id',
                     name: 'Test Business',
                     businessCode: 'TEST01',
                     country: 'SN'
-                }
-            };
-
-            jest.spyOn(authService, 'registerBusinessOwner').mockResolvedValue({
-                user: mockUser,
+                },
+                businessCode: 'TEST01',
                 accessToken: 'mock-token'
             } as any);
 

@@ -7,7 +7,11 @@ import { ConfigService } from '@nestjs/config';
 import { User, UserRole } from './entities/user.entity';
 import { Business } from './entities/business.entity';
 import { OtpSession } from './entities/otp-session.entity';
-import { PhoneValidationService } from './services/phone-validation.service';
+import { InvalidPhoneNumberError, normalizePhoneNumber, regionOfPhoneNumber } from '../../shared/phone/phone-number';
+import { CountryService } from '../country/country.service';
+import { Country } from '../country/entities/country.entity';
+
+const DEFAULT_PHONE_REGION_FALLBACK = 'CI';
 
 export interface SendOtpDto {
   phoneNumber: string;
@@ -23,6 +27,7 @@ export interface RegisterUserDto {
   businessName: string;
   role: UserRole;
   language?: string;
+  country?: string;
 }
 
 export interface BusinessCreationRequest {
@@ -73,7 +78,7 @@ export class AuthService {
     private readonly otpSessionRepository: Repository<OtpSession>,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly phoneValidationService: PhoneValidationService,
+    private readonly countryService: CountryService,
   ) { }
 
   /**
@@ -177,6 +182,8 @@ export class AuthService {
       throw new ConflictException('User with this phone number already exists.');
     }
 
+    const country = await this.resolveSignupCountry(cleanPhoneNumber, registerDto.country);
+
     // Generate unique business code
     const businessCode = await this.generateBusinessCode();
 
@@ -184,8 +191,7 @@ export class AuthService {
     const business = this.businessRepository.create({
       name: registerDto.businessName,
       businessCode,
-      currency: 'XOF', // Default currency for West Africa
-      timezone: 'Africa/Dakar', // Default timezone
+      ...this.businessLocalization(country),
     });
     const savedBusiness = await this.businessRepository.save(business);
 
@@ -352,11 +358,12 @@ export class AuthService {
       throw new ConflictException('User with this phone number already exists.');
     }
 
+    const country = await this.resolveSignupCountry(cleanPhoneNumber, registerDto.country);
+
     // Create business first
     const business = this.businessRepository.create({
       name: registerDto.businessName,
-      currency: 'XOF', // Default currency for West Africa
-      timezone: 'Africa/Dakar', // Default timezone
+      ...this.businessLocalization(country),
     });
     const savedBusiness = await this.businessRepository.save(business);
 
@@ -591,16 +598,7 @@ export class AuthService {
     // Validate business name uniqueness
     await this.validateBusinessNameUniqueness(request.businessName);
 
-    // Extract country from phone number if not provided
-    let country = request.country;
-    if (!country) {
-      const phoneValidation = await this.phoneValidationService.extractCountryFromWhatsApp(cleanPhoneNumber);
-      if (phoneValidation.isValid) {
-        country = phoneValidation.country;
-      } else {
-        throw new BadRequestException('Unable to extract country from phone number. Please provide country manually.');
-      }
-    }
+    const country = await this.resolveSignupCountry(cleanPhoneNumber, request.country);
 
     // Generate unique business code
     const businessCode = await this.generateBusinessCode();
@@ -609,10 +607,8 @@ export class AuthService {
     const business = this.businessRepository.create({
       name: request.businessName.trim(),
       businessCode,
-      currency: 'XOF', // Default currency for West Africa
-      timezone: 'Africa/Dakar', // Default timezone
+      ...this.businessLocalization(country),
       ownerName: request.ownerName.trim(),
-      country: country,
       city: request.city ?? null,
       activityType: request.activityType ?? null,
       preferredChannel: request.preferredChannel ?? 'whatsapp',
@@ -776,21 +772,34 @@ export class AuthService {
   }
 
   /**
-   * Clean and format phone number
+   * Single server-side gate for business creation, whatever the channel (WhatsApp, mobile, API).
+   * The phone prefix is only a hint: an explicit country wins, so owners with a foreign SIM can register.
    */
+  private async resolveSignupCountry(phoneNumber: string, requestedCountry?: string): Promise<Country> {
+    const countryCode = requestedCountry?.toUpperCase() || regionOfPhoneNumber(phoneNumber);
+    if (!countryCode) {
+      throw new BadRequestException('COUNTRY_REQUIRED');
+    }
+    return this.countryService.getLiveCountryOrThrow(countryCode);
+  }
+
+  /** Copied at creation and never rewritten: existing amounts are denominated in this currency. */
+  private businessLocalization(country: Country): Pick<Business, 'country' | 'currency' | 'timezone'> {
+    return { country: country.code, currency: country.currency, timezone: country.timezone };
+  }
+
   private cleanPhoneNumber(phoneNumber: string): string {
-    // Remove all non-digit characters
-    const cleaned = phoneNumber.replace(/\D/g, '');
-
-    // Add country code if missing (assuming West Africa +226 for Burkina)
-    if (cleaned.length === 9 && !cleaned.startsWith('226')) {
-      return '+226' + cleaned;
+    try {
+      return normalizePhoneNumber(phoneNumber, this.defaultPhoneRegion);
+    } catch (error) {
+      if (error instanceof InvalidPhoneNumberError) {
+        throw new BadRequestException('INVALID_PHONE_NUMBER');
+      }
+      throw error;
     }
+  }
 
-    if (cleaned.length >= 10 && !cleaned.startsWith('+')) {
-      return '+' + cleaned;
-    }
-
-    return cleaned.startsWith('+') ? cleaned : '+' + cleaned;
+  private get defaultPhoneRegion(): string {
+    return this.configService.get<string>('DEFAULT_PHONE_REGION') ?? DEFAULT_PHONE_REGION_FALLBACK;
   }
 }

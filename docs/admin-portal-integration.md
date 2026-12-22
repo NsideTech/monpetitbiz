@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Le backend MonPetitBiz expose des endpoints admin (`/admin/dashboard/*`) qui permettent au portail admin d'accéder aux données de n'importe quel business sans vérification de propriété.
+Le backend Bambu expose des endpoints admin (`/admin/dashboard/*`) qui permettent au portail admin d'accéder aux données de n'importe quel business sans vérification de propriété.
 
 ## Configuration
 

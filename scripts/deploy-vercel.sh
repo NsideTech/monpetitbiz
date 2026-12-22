@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# MonPetitBiz - Vercel Deployment Script
+# Bambu - Vercel Deployment Script
 # Usage: ./scripts/deploy-vercel.sh
 
 set -e
 
-echo "🚀 Starting MonPetitBiz deployment to Vercel..."
+echo "🚀 Starting Bambu deployment to Vercel..."
 
 # Colors for output
 RED='\033[0;31m'
@@ -74,7 +74,7 @@ if [ $? -eq 0 ]; then
     echo -e "${GREEN}✅ Deployment successful!${NC}"
     
     # Get the deployment URL
-    DEPLOYMENT_URL=$(vercel ls | grep "monpetitbiz" | head -1 | awk '{print $2}')
+    DEPLOYMENT_URL=$(vercel ls | grep "bambu" | head -1 | awk '{print $2}')
     
     echo -e "${GREEN}🌐 Your application is live at: https://${DEPLOYMENT_URL}${NC}"
     echo ""

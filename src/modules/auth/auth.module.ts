@@ -19,11 +19,13 @@ import { PermissionGuard } from './guards/permission.guard';
 import { ServiceTokenGuard } from './guards/service-token.guard';
 import { StockModule } from '../stock/stock.module';
 import { StockItem } from '../stock/entities/stock-item.entity';
+import { CountryModule } from '../country/country.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, Business, OtpSession, EmployeeCode, Transaction, StockItem]),
     StockModule,
+    CountryModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Twilio Setup Script for MonPetitBiz
+# Twilio Setup Script for Bambu
 # This script helps configure Twilio WhatsApp integration
 
 set -e
 
-echo "📱 MonPetitBiz Twilio Setup"
+echo "📱 Bambu Twilio Setup"
 echo "=========================="
 
 # Check if .env file exists

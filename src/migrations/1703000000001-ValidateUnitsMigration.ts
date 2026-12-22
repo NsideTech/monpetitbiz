@@ -1,10 +1,9 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class ValidateUnitsMigration1700000000006 implements MigrationInterface {
-    name = 'ValidateUnitsMigration1700000000006'
+export class ValidateUnitsMigration1703000000001 implements MigrationInterface {
+    name = 'ValidateUnitsMigration1703000000001'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        // Validate that all required tables exist
         const tables = await queryRunner.query(`
             SELECT table_name 
             FROM information_schema.tables 
@@ -21,7 +20,6 @@ export class ValidateUnitsMigration1700000000006 implements MigrationInterface {
             }
         }
 
-        // Validate product_units table structure
         const productUnitsColumns = await queryRunner.query(`
             SELECT column_name, data_type, is_nullable, column_default
             FROM information_schema.columns 
@@ -42,7 +40,6 @@ export class ValidateUnitsMigration1700000000006 implements MigrationInterface {
             }
         }
 
-        // Validate stock_movements table structure
         const stockMovementsColumns = await queryRunner.query(`
             SELECT column_name, data_type, is_nullable
             FROM information_schema.columns 
@@ -63,7 +60,6 @@ export class ValidateUnitsMigration1700000000006 implements MigrationInterface {
             }
         }
 
-        // Validate constraints exist
         const constraints = await queryRunner.query(`
             SELECT constraint_name, constraint_type
             FROM information_schema.table_constraints 
@@ -87,7 +83,6 @@ export class ValidateUnitsMigration1700000000006 implements MigrationInterface {
             }
         }
 
-        // Validate indexes exist
         const indexes = await queryRunner.query(`
             SELECT indexname
             FROM pg_indexes 
@@ -111,7 +106,6 @@ export class ValidateUnitsMigration1700000000006 implements MigrationInterface {
             }
         }
 
-        // Validate stock_items has unit_price column
         const stockItemsColumns = await queryRunner.query(`
             SELECT column_name
             FROM information_schema.columns 
@@ -128,7 +122,6 @@ export class ValidateUnitsMigration1700000000006 implements MigrationInterface {
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        // This is a validation migration, no rollback needed
         console.log('Validation migration rollback - no action required');
     }
 }

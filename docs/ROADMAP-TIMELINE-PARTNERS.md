@@ -1,4 +1,4 @@
-# 🚀 MonPetitBiz - Timeline Partenaires 2026-2027
+# 🚀 Bambu - Timeline Partenaires 2026-2027
 
 *Version Exécutive - Février 2026*
 
@@ -6,7 +6,7 @@
 
 ## 📌 Vision en 1 Phrase
 
-**MonPetitBiz** digitalise les micro-entreprises africaines via WhatsApp : de la simple gestion de caisse à un écosystème complet (CRM, marketplace B2B, financement).
+**Bambu** digitalise les micro-entreprises africaines via WhatsApp : de la simple gestion de caisse à un écosystème complet (CRM, marketplace B2B, financement).
 
 ---
 
@@ -240,7 +240,7 @@ Take Rate Moyen : 2.5%
 
 **Opportunités Revenue Share :**
 - Partage commissions transactions (1-2%)
-- Packages data dédiés "MonPetitBiz"
+- Packages data dédiés "Bambu"
 - Services premium co-brandés
 
 **Partenaires Cibles :**
@@ -370,7 +370,7 @@ Take Rate Moyen : 2.5%
 
 ---
 
-## 💡 POURQUOI MONPETITBIZ VA RÉUSSIR
+## 💡 POURQUOI BAMBU VA RÉUSSIR
 
 ### 1️⃣ **Timing Parfait**
 - 📱 Pénétration WhatsApp : >90% en Afrique
@@ -436,10 +436,10 @@ Take Rate Moyen : 2.5%
 
 **Pour discuter d'une collaboration :**
 
-📧 **Email** : partnerships@monpetitbiz.com  
+📧 **Email** : partnerships@bambu.com  
 📱 **WhatsApp** : +226 XX XX XX XX  
-🌐 **Website** : www.monpetitbiz.com  
-📅 **Calendrier** : [Prendre RDV](https://calendly.com/monpetitbiz)
+🌐 **Website** : www.bambu.com  
+📅 **Calendrier** : [Prendre RDV](https://calendly.com/bambu)
 
 **Documents Disponibles :**
 - 📄 Pitch Deck Complet (PDF)
@@ -452,7 +452,7 @@ Take Rate Moyen : 2.5%
 
 ## 🌟 VISION 2028
 
-**MonPetitBiz sera l'infrastructure digitale du commerce informel africain**
+**Bambu sera l'infrastructure digitale du commerce informel africain**
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -479,4 +479,4 @@ Le deuxième meilleur moment, c'est aujourd'hui."*
 ---
 
 *Document confidentiel - Destiné aux partenaires potentiels uniquement*  
-*© MonPetitBiz 2026 - Tous droits réservés*
+*© Bambu 2026 - Tous droits réservés*

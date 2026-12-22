@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { isSupportedCountry } from 'libphonenumber-js';
 import { TwilioConfigService } from './twilio.config';
 
 export interface ValidationResult {
@@ -207,6 +208,11 @@ export class ConfigurationValidatorService {
 
     if (port && (port < 1 || port > 65535)) {
       errors.push('PORT must be a valid port number');
+    }
+
+    const defaultPhoneRegion = this.configService.get<string>('DEFAULT_PHONE_REGION');
+    if (defaultPhoneRegion !== undefined && !isSupportedCountry(defaultPhoneRegion)) {
+      errors.push('DEFAULT_PHONE_REGION must be a supported ISO 3166-1 alpha-2 country code');
     }
 
     if (nodeEnv && !['development', 'production', 'test'].includes(nodeEnv)) {

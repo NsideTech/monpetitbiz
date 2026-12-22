@@ -33,7 +33,7 @@ export class Business {
   city: string | null;
 
   @Column({ name: 'activity_type', type: 'varchar', length: 50, nullable: true })
-  activityType: string | null; // 'retail' | 'food' | 'craft' | 'service' | 'other'
+  activityType: string | null; // 'service' | 'commerce' | 'artisanat'
 
   @Column({ name: 'preferred_channel', type: 'varchar', length: 20, default: 'whatsapp', nullable: false })
   preferredChannel: string; // 'whatsapp' | 'mobile' | 'both'

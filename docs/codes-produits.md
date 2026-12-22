@@ -2,7 +2,7 @@
 
 ## 📋 Vue d'ensemble
 
-MonPetitBiz génère **automatiquement** un code unique pour chaque produit. Ces codes courts facilitent l'utilisation quotidienne, particulièrement pour les produits avec des noms longs ou composés.
+Bambu génère **automatiquement** un code unique pour chaque produit. Ces codes courts facilitent l'utilisation quotidienne, particulièrement pour les produits avec des noms longs ou composés.
 
 ## ✨ Avantages
 

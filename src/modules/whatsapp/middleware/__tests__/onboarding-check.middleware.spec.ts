@@ -141,6 +141,17 @@ describe('OnboardingCheckMiddleware', () => {
   });
 
   describe('isOnboardingAction', () => {
+    it.each(['RETIRER', 'retirer', ' Retirer. ', 'retirer !'])(
+      'lets the waitlist opt-out %p through to the registration handler',
+      (message) => {
+        expect(middleware.isOnboardingAction(message)).toBe(true);
+      },
+    );
+
+    it('does not treat a longer sentence containing "retirer" as the opt-out', () => {
+      expect(middleware.isOnboardingAction('retirer 5 pains du stock')).toBe(false);
+    });
+
     it('should detect onboarding trigger phrases', () => {
       const onboardingMessages = [
         'créer une nouvelle entreprise',
@@ -258,6 +269,14 @@ describe('OnboardingCheckMiddleware', () => {
       authService.getUserByPhone.mockResolvedValue(null);
 
       const result = await middleware.interceptMessage('+226999999999', 'créer entreprise');
+
+      expect(result).toEqual({ shouldProcess: true });
+    });
+
+    it('lets an unregistered waitlisted number send RETIRER through', async () => {
+      authService.getUserByPhone.mockResolvedValue(null);
+
+      const result = await middleware.interceptMessage('+221771234567', 'RETIRER');
 
       expect(result).toEqual({ shouldProcess: true });
     });

@@ -235,9 +235,9 @@ describe('Cart System Integration', () => {
         status: 'active' as const
       };
 
-      const invoice = await invoiceService.generateInvoice(mockSession, 'MonPetitBiz SARL');
+      const invoice = await invoiceService.generateInvoice(mockSession, 'Bambu SARL');
       
-      expect(invoice.businessName).toBe('MonPetitBiz SARL');
+      expect(invoice.businessName).toBe('Bambu SARL');
       expect(invoice.items).toHaveLength(2);
       expect(invoice.total).toBe(2750);
       expect(invoice.invoiceNumber).toMatch(/^INV\d{12}$/); // Format: INV + 2(year) + 2(month) + 2(day) + 6(time) = 12 digits
@@ -247,7 +247,7 @@ describe('Cart System Integration', () => {
       const mockInvoice = {
         id: 'session-123',
         businessId: 'business-123',
-        businessName: 'MonPetitBiz SARL',
+        businessName: 'Bambu SARL',
         customerPhone: '+1234567890',
         items: [
           {
@@ -266,7 +266,7 @@ describe('Cart System Integration', () => {
       const invoiceText = invoiceService.generateInvoiceText(mockInvoice);
       
       expect(invoiceText).toContain('🧾 **FACTURE #INV24120112345**');
-      expect(invoiceText).toContain('MonPetitBiz SARL'); // Business name appears with bold markers
+      expect(invoiceText).toContain('Bambu SARL'); // Business name appears with bold markers
       expect(invoiceText).toContain('pain');
       expect(invoiceText).toContain('5 × 250');
       expect(invoiceText).toMatch(/TOTAL:.*1\s*250/); // Match "TOTAL: 1 250" with flexible spacing

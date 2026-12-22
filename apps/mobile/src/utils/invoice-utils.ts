@@ -114,7 +114,7 @@ export function buildInvoiceHtml(
     </tr>
   </table>
   ${creditMention}
-  <p class="footer">Généré par MonPetitBiz</p>
+  <p class="footer">Généré par Bambu</p>
 </body>
 </html>`;
 }
